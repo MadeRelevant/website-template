@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import { jsonLd } from "../lib/seo";
+import { priceLabel, siteConfig } from "../../site.config";
+const { name, trialDays, signupUrl } = siteConfig;
+const title = `Prijs: ${priceLabel()} per maand excl. btw, ${trialDays} dagen gratis | ${name}`;
+const description = `${name} kost ${priceLabel()} per maand excl. btw. De eerste ${trialDays} dagen zijn gratis, je zit nergens aan vast en je zegt per maand op. Alles zit erin, geen verborgen kosten.`;
+---
+<Base title={title} description={description} path="/prijs/" structured={[jsonLd.organization(), jsonLd.softwareApplication(), jsonLd.breadcrumb([["Home", "/"], ["Prijs", "/prijs/"]])]}>
+  <h1>Eén prijs, alles erin</h1>
+  <div class="mt-8 max-w-md rounded-2xl bg-soft p-8">
+    <p class="text-5xl font-bold text-brand-dark">{priceLabel()}<span class="text-lg font-normal text-muted"> per maand</span></p>
+    <p class="mt-2 text-muted">Prijs excl. btw.</p>
+    <ul class="mt-6 list-disc space-y-2 pl-5">
+      <li>De eerste {trialDays} dagen gratis</li>
+      <li>Maandelijks opzegbaar</li>
+      <li>Geen installatie, geen opstartkosten</li>
+    </ul>
+    <p class="mt-8"><a href={signupUrl} class="inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-white no-underline hover:bg-brand-dark">Start je gratis proefperiode</a></p>
+  </div>
+</Base>

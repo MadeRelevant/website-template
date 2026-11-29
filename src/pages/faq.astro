@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import { jsonLd } from "../lib/seo";
+import { faq } from "../data/faq";
+import { siteConfig } from "../../site.config";
+const { name, assistantName } = siteConfig;
+const title = `Veelgestelde vragen over ${name} en ${assistantName} | ${name}`;
+const description = `Antwoord op de vragen die klanten het vaakst stellen over ${name}: wat het kost, wie ${assistantName} is, wat je moet installeren en wat er met je gegevens gebeurt.`;
+---
+<Base title={title} description={description} path="/faq/" structured={[jsonLd.organization(), jsonLd.faqPage(faq), jsonLd.breadcrumb([["Home", "/"], ["Veelgestelde vragen", "/faq/"]])]}>
+  <h1>Veelgestelde vragen</h1>
+  <div class="mt-8 space-y-3">
+    {faq.map(({ question, answer }) => (
+      <details class="rounded-xl bg-soft p-5"><summary class="cursor-pointer font-semibold">{question}</summary><p class="mt-3 text-muted">{answer}</p></details>
+    ))}
+  </div>
+</Base>

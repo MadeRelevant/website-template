@@ -1,0 +1,28 @@
+# Label site template
+
+A GitHub template for a niche marketing site of a Codemation label. Each label is a brand of Codemation B.V. with its own white-label app at `mijn.<domain>`. The values in `site.config.ts` are an example label (Fietsfix), not a real one.
+
+Start with the `setup` skill in a fresh copy. The other skills: `seo-geo`, `sales-copy`, `new-page`, `launch-checklist`.
+
+## Rules
+- Astro 7 + Tailwind 4, static output, no client JavaScript unless measured against Lighthouse. No web fonts, no third-party requests.
+- All identity (name, domain, assistant, price, trial, theme, KvK, signup URL) lives in `site.config.ts`. Never write the price, the trial or the KvK by hand in a page.
+- Dutch, informal (je/jij), never u/uw. No em dashes.
+- JSON-LD is built in `src/lib/seo.ts`; FAQ content lives once in `src/data/faq.ts`.
+- Copy of another label is never reused (`otherLabelDomains`, `scripts/copy-overlap.mjs`).
+- Fix copy to pass a gate, never loosen a gate.
+
+## Commands
+- `GIT_SHA=local npm run build`: Astro build, then the launch gates (`scripts/check-site.mjs`, logic in `scripts/gates.mjs`). Fails naming the page.
+- `npm test`: node:test, every gate has a failing fixture in `test/fixtures/` (`pages/` and `site/`) and a test in `test/gates.test.mjs`.
+- `CHROME_PATH=<chrome> npm run lighthouse`: builds `dist-lighthouse` (canonical on localhost) and runs Lighthouse CI mobile, all four categories >= 95 on every page except the noindex 404.
+- `npm run og`: writes the placeholder `public/og.png` (1200x630).
+
+## Gates (all in `scripts/gates.mjs`)
+Per page: title 50 to 60 characters, description 140 to 160, canonical, og:image PNG of exactly 1200x630, `lang="nl"`, `build-sha` meta, valid JSON-LD (Organization with parentOrganization Codemation B.V.; SoftwareApplication with an EUR Offer at the config price, excl. VAT, home and price page; FAQPage identical to the visible FAQ). Site: sitemap covers every indexable page, robots.txt allows GPTBot, ClaudeBot, PerplexityBot and Google-Extended, llms.txt lists every page.
+
+## Deploy
+`.github/workflows/site.yml`: PR runs build, gates, tests, Lighthouse. A push to main also builds the nginx image `ghcr.io/maderelevant/site-<repo>:main-<sha>` and commits the tag into `deploy/site.yaml` (`[skip ci]`), which the gitops chart `charts/landing-site` reads (`image.repository`, `image.tag`, `domain`, `replicas`). The image holds no secrets.
+
+## Pilot
+Log every snag in `PILOT-LOG.md` (snag, where fixed, minutes lost).

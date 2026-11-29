@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { jsonLd } from "../../lib/seo";
+import { siteConfig } from "../../../site.config";
+const { name, assistantName, niche } = siteConfig;
+void assistantName;
+const title = `Klantverhalen: ${niche} die met ${assistantName} werken | ${name}`;
+const description = `Lees hoe ${niche} met ${name} en assistent ${assistantName} hun afspraken, offertes en herinneringen laten regelen in WhatsApp, en wat dat oplevert.`;
+const entries = (await getCollection("cases")).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+<Base title={title} description={description} path="/cases/" structured={[jsonLd.organization(), jsonLd.breadcrumb([["Home", "/"], ["Klantverhalen", "/cases/"]])]}>
+  <h1>Klantverhalen</h1>
+  <ul class="mt-8 space-y-4">
+    {entries.map((entry) => (
+      <li class="rounded-xl bg-soft p-6"><h2 class="text-xl"><a href={`/cases/${entry.id}/`} class="no-underline hover:underline">{entry.data.heading}</a></h2><p class="mt-2 text-muted">{entry.data.description}</p></li>
+    ))}
+  </ul>
+</Base>

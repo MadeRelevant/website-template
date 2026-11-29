@@ -1,0 +1,47 @@
+---
+// The document shell of every page: head (title, description, canonical, Open Graph, Twitter card, JSON-LD, build-sha), header, footer.
+// scripts/check-site.mjs fails the build when any of it is off, naming the page.
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { origin, siteConfig } from "../../site.config";
+interface Props { title: string; description: string; path: string; structured?: object[]; noindex?: boolean; }
+const { title, description, path, structured = [], noindex = false } = Astro.props;
+const site = Astro.site?.origin ?? origin;
+const canonical = new URL(path, site).href;
+const ogImage = new URL("/og.png", site).href;
+const { theme } = siteConfig;
+const vars = { "--brand": theme.brand, "--brand-dark": theme.brandDark, "--ink": theme.ink, "--muted": theme.muted, "--surface": theme.surface, "--soft": theme.soft, "--font": theme.font };
+const buildSha = process.env.GIT_SHA || "dev";
+---
+<!doctype html>
+<html lang="nl" style={vars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="build-sha" content={buildSha} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${siteConfig.name}: ${siteConfig.assistantName}, de assistent voor ${siteConfig.niche}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    {structured.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+  </head>
+  <body>
+    <Header />
+    <main class="mx-auto max-w-5xl px-5 py-12"><slot /></main>
+    <Footer />
+  </body>
+</html>

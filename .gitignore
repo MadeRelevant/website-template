@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-lighthouse/
+.astro/
+.lighthouseci/
+.env
+# Chrome temp profiles that a local Lighthouse run may leave in the folder (WSL)
+C:*
+lighthouse.*
