@@ -1,0 +1,7 @@
+# Values of the gitops chart charts/landing-site (image.repository, image.tag, domain, replicas).
+# CI rewrites image.repository and image.tag on every push to main (.github/workflows/site.yml); `domain` is set by the setup skill.
+image:
+  repository: ghcr.io/maderelevant/site-website-template
+  tag: main-0000000
+domain: fietsfix.example
+replicas: 1

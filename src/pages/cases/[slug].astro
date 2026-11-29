@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { jsonLd } from "../../lib/seo";
+export async function getStaticPaths() {
+  return (await getCollection("cases")).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const path = `/cases/${entry.id}/`;
+const { title, description, heading, date } = entry.data;
+---
+<Base title={title} description={description} path={path} structured={[jsonLd.organization(), jsonLd.article(heading, path, description, date), jsonLd.breadcrumb([["Home", "/"], ["Klantverhalen", "/cases/"], [heading, path]])]}>
+  <article class="max-w-2xl space-y-4 [&_h2]:mt-8 [&_p]:text-muted [&_ul]:list-disc [&_ul]:pl-5">
+    <h1>{heading}</h1>
+    <Content />
+  </article>
+</Base>

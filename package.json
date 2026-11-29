@@ -1,0 +1,25 @@
+{
+  "name": "website-template",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && npm run gates",
+    "gates": "node scripts/check-site.mjs",
+    "test": "node --test test/*.test.mjs",
+    "lighthouse": "LIGHTHOUSE_ORIGIN=http://localhost astro build --outDir dist-lighthouse && lhci autorun",
+    "og": "node scripts/make-og-image.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.16.1"
+  }
+}

@@ -1,0 +1,13 @@
+---
+import { siteConfig } from "../../site.config";
+const links = [["Hoe het werkt", "/hoe-het-werkt/"], ["Prijs", "/prijs/"], ["Veelgestelde vragen", "/faq/"], ["Blog", "/blog/"], ["Klantverhalen", "/cases/"]];
+---
+<header class="border-b border-soft">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <a href="/" class="text-xl font-bold text-brand-dark no-underline">{siteConfig.name}</a>
+    <nav aria-label="Hoofdmenu" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      {links.map(([label, href]) => <a href={href} class="text-muted hover:text-ink">{label}</a>)}
+      <a href={siteConfig.signupUrl} class="rounded-lg bg-brand px-4 py-2 font-semibold text-white no-underline hover:bg-brand-dark">Probeer gratis</a>
+    </nav>
+  </div>
+</header>
