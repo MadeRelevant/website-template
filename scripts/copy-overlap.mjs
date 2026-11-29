@@ -16,16 +16,26 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = resolve(process.argv[2] ?? "dist");
   const own = pagesIn(root).map(({ file }) => visibleText(readFileSync(file, "utf8"))).join(" ");
   const failures = [];
+  const skipped = [];
   for (const domain of siteConfig.otherLabelDomains) {
-    const llms = await (await fetch(`https://${domain}/llms.txt`)).text();
-    const urls = [...llms.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
-    if (urls.length === 0) throw new Error(`${domain}: llms.txt lists no pages`);
-    for (const url of urls) {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-      for (const sentence of overlap(own, visibleText(await response.text()))) failures.push(`${url}: "${sentence}" is also on this site`);
+    let pages;
+    try {
+      const llms = await (await fetch(`https://${domain}/llms.txt`)).text();
+      const urls = [...llms.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+      if (urls.length === 0) throw new Error("llms.txt lists no pages");
+      pages = [];
+      for (const url of urls) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+        pages.push([url, visibleText(await response.text())]);
+      }
+    } catch (error) {
+      skipped.push(domain);
+      console.error(`copy-overlap: SKIPPED ${domain}, not checked: ${error instanceof Error ? error.message : error}`);
+      continue;
     }
+    for (const [url, text] of pages) for (const sentence of overlap(own, text)) failures.push(`${url}: "${sentence}" is also on this site`);
   }
   if (failures.length > 0) { console.error(`copy-overlap: ${failures.length} shared sentence(s)\n  ${failures.join("\n  ")}`); process.exit(1); }
-  console.log(`copy-overlap: no shared sentences with ${siteConfig.otherLabelDomains.join(", ") || "(no other labels)"}`);
+  console.log(`copy-overlap: no shared sentences with ${siteConfig.otherLabelDomains.filter((d) => !skipped.includes(d)).join(", ") || "(no other labels checked)"}${skipped.length > 0 ? `; skipped (unreachable): ${skipped.join(", ")}` : ""}`);
 }

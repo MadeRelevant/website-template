@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import { jsonLd } from "../lib/seo";
 import { priceLabel, siteConfig } from "../../site.config";
 const { name, assistantName, niche, trialDays, signupUrl } = siteConfig;
-const title = `${name}: de WhatsApp-assistent voor ${niche}`;
+const title = `${name}: de slimme WhatsApp-assistent voor ${niche}`;
 const description = `${name} is de assistent voor ${niche}. ${assistantName} regelt afspraken, offertes en herinneringen in WhatsApp. Probeer ${trialDays} dagen gratis, zonder verplichtingen.`;
 ---
 <Base title={title} description={description} path="/" structured={[jsonLd.organization(), jsonLd.softwareApplication()]}>

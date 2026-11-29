@@ -1,5 +1,5 @@
 // The questions of the FAQ page, once: the page shows them and the FAQPage JSON-LD repeats the same text (the gate compares both).
-import { priceLabel, siteConfig } from "../../site.config";
+import { priceLabel, siteConfig } from "../../site.config.ts";
 
 export const faq: { question: string; answer: string }[] = [
   { question: `Wat kost ${siteConfig.name}?`, answer: `${priceLabel()} per maand, excl. btw. De eerste ${siteConfig.trialDays} dagen zijn gratis en je zit nergens aan vast.` },

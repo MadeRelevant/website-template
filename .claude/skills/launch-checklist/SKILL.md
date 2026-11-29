@@ -7,7 +7,7 @@ description: The steps to put a finished label site live: infra domain line, rep
 
 Work through it in order and tick each step off with the creator. Steps 3 and 4 need an operator or access to the other repos; say so instead of improvising. Never run `codemation` against production without the `sdlc:operate-platform` rules (profile, `--yes`).
 
-1. Site merged: the `Site` workflow on `main` is green, the image `ghcr.io/maderelevant/site-<repo>:main-<sha>` exists and `deploy/site.yaml` has its tag (a commit `deploy: main-<sha> [skip ci]`). Make the GHCR package public once (package settings) if it is private.
+1. Site merged: the `Site` workflow on `main` is green, the image `ghcr.io/maderelevant/site-<repo>:main-<sha>` exists and `deploy/site.yaml` has its tag (a commit `deploy: main-<sha> [skip ci]`). After the first main build, set the GHCR package `site-<repo>` visibility to public (GitHub -> package settings), and make sure the main branch ruleset lets GitHub Actions push `deploy/site.yaml`.
 2. Repo topic: add the topic `codemation-site` to this GitHub repository (the gitops side finds label sites by it).
 3. Infra (`MadeRelevant/infra`, OpenTofu): add the label's domain to the label-domains line, open a PR and apply after review. This creates the DNS zone, the TLS certificate and the ingress hosts `<domain>`, `www.<domain>` and `mijn.<domain>`.
 4. Operator CLI, per label (confirm the exact verbs with `codemation reference`; only `address` and `partner` commands are in the CLI docs today):

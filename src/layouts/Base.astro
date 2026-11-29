@@ -37,7 +37,7 @@ const buildSha = process.env.GIT_SHA || "dev";
     <meta property="og:image:alt" content={`${siteConfig.name}: ${siteConfig.assistantName}, de assistent voor ${siteConfig.niche}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
-    {structured.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    {structured.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />)}
   </head>
   <body>
     <Header />

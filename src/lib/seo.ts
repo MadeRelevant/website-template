@@ -1,6 +1,6 @@
 // JSON-LD builders. Every page carries the Organization; the home and the price page the SoftwareApplication; the FAQ page the FAQPage;
 // blog posts and cases an Article. scripts/check-site.mjs checks what these emit against the config and the visible page.
-import { origin, siteConfig } from "../../site.config";
+import { origin, siteConfig } from "../../site.config.ts";
 
 export const codemation = { "@type": "Organization", "@id": "https://codemation.eu/#organization", name: "Codemation B.V.", legalName: "Codemation B.V.", url: "https://codemation.eu", identifier: { "@type": "PropertyValue", propertyID: "KvK", value: siteConfig.kvk } };
 
