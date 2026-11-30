@@ -1,10 +1,10 @@
 ---
 // The big call-to-action button with the reassurance line under it. Content: siteConfig.home.cta; the target is siteConfig.signupUrl.
 import { siteConfig } from "../../../site.config";
-interface Props { id?: string; label?: string; note?: string; }
-const { id, label = siteConfig.home.cta.label, note = siteConfig.home.cta.note } = Astro.props;
+interface Props { id?: string; label?: string; note?: string; left?: boolean; }
+const { id, label = siteConfig.home.cta.label, note = siteConfig.home.cta.note, left = false } = Astro.props;
 ---
 <div id={id} class="flex flex-col gap-2">
   <a href={siteConfig.signupUrl} class="block rounded-2xl bg-cta px-5 py-[18px] text-center text-[19px] font-bold text-cta-ink no-underline hover:brightness-95">{label}</a>
-  <p class="m-0 text-center text-sm text-muted">{note}</p>
+  <p class:list={["m-0 text-sm text-muted", !left && "text-center"]}>{note}</p>
 </div>

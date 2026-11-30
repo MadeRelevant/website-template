@@ -4,6 +4,17 @@
 /** Icon names IconTiles can draw (inline SVG, see src/components/sections/icons.ts). */
 export type IconName = "chat" | "calendar" | "bell" | "check" | "clock" | "euro";
 
+import type { ImageMetadata } from "astro";
+
+/** A photo imported from src/assets (never public/), so astro:assets can make avif and webp variants. */
+export interface HomePhoto {
+  image: ImageMetadata;
+  /** Honest alt text in Dutch: what is in the picture. */
+  alt: string;
+  /** Tiny muted line next to the photo, e.g. "AI-illustratie" while the photo is a placeholder. */
+  caption?: string;
+}
+
 export interface ChatMessage {
   /** "visitor" is the customer of the owner (right, green bubble), "assistant" is the label's assistant (left, white bubble). */
   from: "visitor" | "assistant";
@@ -24,8 +35,16 @@ export interface HomeContent {
   tiles: { icon: IconName; text: string }[];
   /** Three numbered steps. `body` is optional and shown on /hoe-het-werkt/. */
   steps: { title: string; body?: string }[];
-  /** The bullets of the price card (the price and "excl. btw" come from the config), an optional line after "excl. btw", and the button text. */
-  price: { bullets: string[]; note?: string; button: string };
+  /**
+   * The bullets of the price card (the price and "excl. btw" come from the config), an optional line after "excl. btw", and the button text.
+   * `anchor` is the one big line under the price, `anchorDetail` one supporting line. Keep both conditional and true: compare excl. btw
+   * with excl. btw and put the source of the claim as a code comment next to the copy.
+   */
+  price: { bullets: string[]; note?: string; button: string; anchor?: string; anchorDetail?: string };
+  /** Optional photos for the home page. Without them the hero shows the phone mockup beside the headline and the problem story has no picture. */
+  photos?: { hero?: HomePhoto; problem?: HomePhoto };
+  /** Optional short problem-to-answer story under the hero: a heading and two or three short lines. Shown next to `photos.problem` when set. */
+  story?: { heading: string; lines: string[] };
   /** Optional photo of a real customer with a real quote. Leave it out until one exists: the section then renders nothing. Never invent either. */
   persona?: { photo?: { src: string; alt: string }; quote?: string; name?: string };
 }

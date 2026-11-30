@@ -1,36 +1,24 @@
 ---
 // The home page is built from the section components in src/components/sections/; the words come from siteConfig.home (site.config.ts).
+// Order: photo hero (with the price anchor under the call to action), problem story, plain FAQ, closing price block.
 import Base from "../layouts/Base.astro";
-import CtaBlock from "../components/sections/CtaBlock.astro";
 import Faq from "../components/sections/Faq.astro";
-import IconTiles from "../components/sections/IconTiles.astro";
-import PersonaPhoto from "../components/sections/PersonaPhoto.astro";
-import PhoneChat from "../components/sections/PhoneChat.astro";
-import PriceCard from "../components/sections/PriceCard.astro";
-import Steps from "../components/sections/Steps.astro";
+import PhotoHero from "../components/sections/PhotoHero.astro";
+import PhotoStory from "../components/sections/PhotoStory.astro";
+import PriceBlock from "../components/sections/PriceBlock.astro";
 import { faq } from "../data/faq";
 import { jsonLd } from "../lib/seo";
 import { siteConfig } from "../../site.config";
-const { name, assistantName, niche, trialDays, home } = siteConfig;
+const { name, assistantName, niche, trialDays } = siteConfig;
 const title = `${name}: de slimme WhatsApp-assistent voor ${niche}`;
 const description = `${name} is de assistent voor ${niche}. ${assistantName} regelt afspraken, offertes en herinneringen in WhatsApp. Probeer ${trialDays} dagen gratis, zonder verplichtingen.`;
 const homeFaq = faq.slice(0, 3);
 ---
 <Base title={title} description={description} path="/" structured={[jsonLd.organization(), jsonLd.softwareApplication(), jsonLd.faqPage(homeFaq)]}>
-  <div class="flex flex-col gap-8 sm:gap-12">
-    <div class="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-x-16">
-      <div class="space-y-3.5 lg:col-start-1 lg:row-start-1">
-        <h1>{home.headline.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
-        <p class="m-0 max-w-md text-lg leading-[1.45] text-muted sm:text-xl">{home.subline}</p>
-      </div>
-      <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1"><PhoneChat chat={home.chat} /></div>
-      <div class="lg:col-start-1 lg:row-start-2 lg:max-w-md"><CtaBlock id="start" /></div>
-    </div>
-    <IconTiles tiles={home.tiles} />
-    <Steps steps={home.steps} />
-    <PersonaPhoto persona={home.persona} />
-    <PriceCard />
+  <div class="flex flex-col gap-16 sm:gap-24">
+    <PhotoHero />
+    <PhotoStory />
     <Faq items={homeFaq} />
-    <div class="mx-auto max-w-md"><CtaBlock /></div>
+    <PriceBlock />
   </div>
 </Base>
