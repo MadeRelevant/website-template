@@ -78,3 +78,40 @@ test("rebuilding from the original link never duplicates a parameter", () => {
   const once = buildSignupUrl(signup, { search: "?utm_source=a", slug: "woefje" });
   assert.equal(buildSignupUrl(once, { search: "?utm_source=a", slug: "woefje", anonId: "z" }), `${signup}?utm_source=a&site=woefje&ph_anon=z`);
 });
+
+import { bootstrapFromSearch, buildInternalUrl, isInternalHref, stripIdentityParams } from "../src/lib/analytics.ts";
+
+const origin = "https://woefje.nl";
+const anon = "0190a1b2-c3d4-7e5f-8a6b-1c2d3e4f5a6b";
+const sid = "0190a1b2-c3d4-7e5f-9a6b-1c2d3e4f5a6c";
+
+test("only same-origin http(s) links are internal", () => {
+  for (const h of ["/prijs/", "prijs/", "https://woefje.nl/faq/", "/faq/?x=1#a"]) assert.equal(isInternalHref(h, origin), true, h);
+  for (const h of ["#top", "", "mailto:a@b.nl", "tel:0612", "https://www.woefje.nl/", "https://mijn.woefje.nl/sign-up", "https://example.com/", "javascript:void(0)"]) assert.equal(isInternalHref(h, origin), false, h);
+});
+
+test("internal links carry the ad parameters, ph_anon and ph_sid, keeping existing params and the hash", () => {
+  const opts = { origin, search: "?utm_source=facebook&gclid=G&junk=1", anonId: anon, sessionId: sid };
+  assert.equal(buildInternalUrl("/prijs/", opts), `/prijs/?utm_source=facebook&gclid=G&ph_anon=${anon}&ph_sid=${sid}`);
+  assert.equal(buildInternalUrl("/faq/?a=1#q", opts), `/faq/?a=1&utm_source=facebook&gclid=G&ph_anon=${anon}&ph_sid=${sid}#q`);
+});
+
+test("internal links: no duplicates, no ids when analytics is not running or ids are malformed, other links untouched", () => {
+  const first = buildInternalUrl("/prijs/", { origin, search: "?utm_source=a", anonId: anon });
+  assert.equal(buildInternalUrl(first, { origin, search: "?utm_source=a", anonId: anon, sessionId: sid }), `/prijs/?utm_source=a&ph_anon=${anon}&ph_sid=${sid}`);
+  assert.equal(buildInternalUrl("/prijs/", { origin, search: "?utm_source=a" }), "/prijs/?utm_source=a");
+  assert.equal(buildInternalUrl("/prijs/", { origin, search: "", anonId: "not-a-uuid" }), "/prijs/");
+  assert.equal(buildInternalUrl("https://example.com/x", { origin, search: "?utm_source=a", anonId: anon }), "https://example.com/x");
+  assert.equal(buildInternalUrl("https://mijn.woefje.nl/sign-up", { origin, search: "?utm_source=a" }), "https://mijn.woefje.nl/sign-up");
+});
+
+test("bootstrap needs a uuid ph_anon; ph_sid only counts when it is a uuid too", () => {
+  assert.deepEqual(bootstrapFromSearch(`?ph_anon=${anon}&ph_sid=${sid}`), { distinctID: anon, sessionID: sid });
+  assert.deepEqual(bootstrapFromSearch(`?ph_anon=${anon}&ph_sid=nope`), { distinctID: anon });
+  for (const s of ["", "?utm_source=a", "?ph_anon=", "?ph_anon=abc", `?ph_anon=${anon}x`, `?ph_sid=${sid}`, "?ph_anon=<script>"]) assert.equal(bootstrapFromSearch(s), undefined, s);
+});
+
+test("the ids leave the address bar, the ad parameters stay", () => {
+  assert.equal(stripIdentityParams(`?utm_source=a&ph_anon=${anon}&ph_sid=${sid}&x=1`), "?utm_source=a&x=1");
+  assert.equal(stripIdentityParams(`?ph_anon=${anon}`), "");
+});

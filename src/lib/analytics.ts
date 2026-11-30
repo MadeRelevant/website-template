@@ -88,13 +88,62 @@ export function superProperties(slug: string, search: string, internal: boolean)
  * analytics runs, `ph_anon=<distinct id>`. The platform reads exactly these names. A parameter the link already has is not repeated.
  */
 export function buildSignupUrl(href: string, opts: { search: string; slug: string; anonId?: string }): string {
-  const [beforeHash, ...hash] = href.split("#");
-  const [path, query = ""] = beforeHash.split("?");
-  const existing = new URLSearchParams(query);
   const add: [string, string][] = Object.entries(adParamsFromSearch(opts.search));
   if (isSiteSlug(opts.slug)) add.push(["site", opts.slug]);
   if (opts.anonId && opts.anonId.length <= maxParamLength) add.push(["ph_anon", opts.anonId]);
-  const extra = add.filter(([name]) => !existing.has(name)).map(([name, value]) => `${name}=${encodeURIComponent(value)}`);
+  return appendParams(href, add);
+}
+
+/** Appends `name=value` pairs to an href, keeping its query and hash, never repeating a name it already has. Values are encoded. */
+function appendParams(href: string, pairs: [string, string][]): string {
+  const [beforeHash, ...hash] = href.split("#");
+  const [path, query = ""] = beforeHash.split("?");
+  const existing = new URLSearchParams(query);
+  const extra = pairs.filter(([name]) => !existing.has(name)).map(([name, value]) => `${name}=${encodeURIComponent(value)}`);
   const joined = [query, ...extra].filter(Boolean).join("&");
   return path + (joined ? `?${joined}` : "") + (hash.length ? `#${hash.join("#")}` : "");
+}
+
+/** A uuid in text form (v1 to v8), the only shape accepted as a carried identity. */
+export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Whether a link stays on this site: http(s) and the same origin. Anchors, mailto:, tel: and other hosts do not. */
+export function isInternalHref(href: string, origin: string): boolean {
+  if (!href || href.startsWith("#")) return false;
+  try {
+    const url = new URL(href, `${origin}/`);
+    return (url.protocol === "https:" || url.protocol === "http:") && url.origin === origin;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * An internal link carries the landing's ad parameters on to the next page and, once PostHog runs, the visitor's anonymous id (`ph_anon`)
+ * and session id (`ph_sid`), so memory persistence does not split one visit into one visitor per page. Other links come back unchanged.
+ */
+export function buildInternalUrl(href: string, opts: { origin: string; search: string; anonId?: string; sessionId?: string }): string {
+  if (!isInternalHref(href, opts.origin)) return href;
+  const add: [string, string][] = Object.entries(adParamsFromSearch(opts.search));
+  if (opts.anonId && uuidPattern.test(opts.anonId)) add.push(["ph_anon", opts.anonId]);
+  if (opts.sessionId && uuidPattern.test(opts.sessionId)) add.push(["ph_sid", opts.sessionId]);
+  return appendParams(href, add);
+}
+
+/** The PostHog `bootstrap` for a page reached through such a link: only when `ph_anon` is a uuid; `ph_sid` only when it is one too. */
+export function bootstrapFromSearch(search: string): { distinctID: string; sessionID?: string } | undefined {
+  const query = new URLSearchParams(search);
+  const anon = query.get("ph_anon");
+  if (!anon || !uuidPattern.test(anon)) return undefined;
+  const sid = query.get("ph_sid");
+  return { distinctID: anon, ...(sid && uuidPattern.test(sid) ? { sessionID: sid } : {}) };
+}
+
+/** The query string without `ph_anon` and `ph_sid`, for history.replaceState: a shared URL must never carry someone's id. */
+export function stripIdentityParams(search: string): string {
+  const query = new URLSearchParams(search);
+  query.delete("ph_anon");
+  query.delete("ph_sid");
+  const rest = query.toString();
+  return rest ? `?${rest}` : "";
 }
