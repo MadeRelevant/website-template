@@ -13,7 +13,7 @@ const entries = (await getCollection("cases")).sort((a, b) => b.data.date.getTim
   <h1>Klantverhalen</h1>
   <ul class="mt-8 space-y-4">
     {entries.map((entry) => (
-      <li class="rounded-xl bg-soft p-6"><h2 class="text-xl"><a href={`/cases/${entry.id}/`} class="no-underline hover:underline">{entry.data.heading}</a></h2><p class="mt-2 text-muted">{entry.data.description}</p></li>
+      <li class="rounded-2xl bg-card p-6"><h2 class="text-xl"><a href={`/cases/${entry.id}/`} class="no-underline hover:underline">{entry.data.heading}</a></h2><p class="mt-2 text-muted">{entry.data.description}</p></li>
     ))}
   </ul>
 </Base>

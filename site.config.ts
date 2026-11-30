@@ -1,5 +1,35 @@
 // The one place a label's identity lives. The setup skill (.claude/skills/setup) rewrites it; every page, the JSON-LD, the sitemap,
 // llms.txt, robots.txt and the gates (scripts/check-site.mjs) read it. The values below are an example label, not a real one.
+
+/** Icon names IconTiles can draw (inline SVG, see src/components/sections/icons.ts). */
+export type IconName = "chat" | "calendar" | "bell" | "check" | "clock" | "euro";
+
+export interface ChatMessage {
+  /** "visitor" is the customer of the owner (right, green bubble), "assistant" is the label's assistant (left, white bubble). */
+  from: "visitor" | "assistant";
+  text: string;
+}
+
+/** The words of the home page that differ per label. The section components in src/components/sections/ only render these. */
+export interface HomeContent {
+  /** The h1, one entry per line ("Jij repareert.", "Sam appt."). */
+  headline: string[];
+  /** One line under the headline. */
+  subline: string;
+  /** The WhatsApp example in the phone mockup: the owner's business as seen by one of their customers. */
+  chat: { title: string; subtitle: string; avatar: string; label: string; messages: ChatMessage[] };
+  /** The call to action under the hero: button text and the line under it. */
+  cta: { label: string; note: string };
+  /** Three short value tiles. */
+  tiles: { icon: IconName; text: string }[];
+  /** Three numbered steps. `body` is optional and shown on /hoe-het-werkt/. */
+  steps: { title: string; body?: string }[];
+  /** The bullets of the price card (the price and "excl. btw" come from the config), an optional line after "excl. btw", and the button text. */
+  price: { bullets: string[]; note?: string; button: string };
+  /** Optional photo of a real customer with a real quote. Leave it out until one exists: the section then renders nothing. Never invent either. */
+  persona?: { photo?: { src: string; alt: string }; quote?: string; name?: string };
+}
+
 export interface SiteConfig {
   /** The brand name, shown in the header, the footer and the titles. */
   name: string;
@@ -11,8 +41,23 @@ export interface SiteConfig {
   assistantName: string;
   /** The partner id of this label in the Codemation control plane (operator CLI `partner list`). */
   labelPartnerId: string;
-  /** Colours and font of the site. Hex colours; keep text on `brand` at contrast 4.5:1 or better (Lighthouse accessibility). */
-  theme: { brand: string; brandDark: string; ink: string; muted: string; surface: string; soft: string; font: string };
+  /** Colours and fonts of the site. Hex colours; keep text on `brand` at contrast 4.5:1 or better (Lighthouse accessibility). */
+  theme: {
+    brand: string;
+    brandDark: string;
+    ink: string;
+    muted: string;
+    surface: string;
+    soft: string;
+    /** Background of cards (tiles, steps, FAQ items): white on a tinted surface, a tint on a white surface. */
+    card: string;
+    /** The call-to-action button and its text. `ctaInk` on `cta` must be 4.5:1 or better. */
+    cta: string;
+    ctaInk: string;
+    /** Body font and heading font: CSS font-family values. Web fonts must be self-hosted, see src/styles/fonts.css. */
+    font: string;
+    headingFont: string;
+  };
   /** The monthly price in euro cents, excluding VAT. The price page, the JSON-LD Offer and the llms.txt all read this. */
   priceMonthlyExclVatCents: number;
   /** Days of free trial. */
@@ -21,11 +66,14 @@ export interface SiteConfig {
   kvk: string;
   /** Where "start free" goes: the label's own white-label app. */
   signupUrl: string;
+  /** The words of the home page (hero, chat example, tiles, steps, price card, optional persona). */
+  home: HomeContent;
   /** The domains of the other labels. The sales-copy skill refuses to reuse copy that appears on any of them (scripts/copy-overlap.mjs). */
   otherLabelDomains: string[];
 }
 
 const domain = "fietsfix.example";
+const system = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export const siteConfig: SiteConfig = {
   name: "Fietsfix",
@@ -40,12 +88,44 @@ export const siteConfig: SiteConfig = {
     muted: "#475569",
     surface: "#ffffff",
     soft: "#eff6ff",
-    font: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    card: "#f1f5f9",
+    cta: "#f59e0b",
+    ctaInk: "#1c1203",
+    font: system,
+    headingFont: system,
   },
   priceMonthlyExclVatCents: 2900,
   trialDays: 14,
   kvk: "42196131",
   signupUrl: `https://mijn.${domain}/sign-up`,
+  home: {
+    headline: ["Jij repareert.", "Sam appt."],
+    subline: "Afspraken in je agenda, zonder je telefoon aan te raken met vette handen.",
+    chat: {
+      title: "Fietsenmaker Jansen",
+      subtitle: "Sam antwoordt voor Jansen",
+      avatar: "S",
+      label: "Voorbeeld van een WhatsApp-gesprek",
+      messages: [
+        { from: "visitor", text: "Hoi! Kan mijn fiets donderdag? De band is lek." },
+        { from: "assistant", text: "Hoi! Donderdag om 10:30 is er plek. Dat duurt ongeveer een half uur. Zal ik je inplannen?" },
+        { from: "visitor", text: "Ja graag!" },
+        { from: "assistant", text: "Staat erin. Je krijgt woensdag nog een herinnering." },
+      ],
+    },
+    cta: { label: "Probeer 14 dagen gratis", note: "Geen creditcard nodig. Stoppen wanneer je wilt." },
+    tiles: [
+      { icon: "chat", text: "Antwoordt meteen op je WhatsApp" },
+      { icon: "calendar", text: "Zet afspraken vanzelf in je agenda" },
+      { icon: "bell", text: "Herinnert klanten, minder lege plekken" },
+    ],
+    steps: [
+      { title: "Koppel je WhatsApp", body: "Je meldt je aan en koppelt je WhatsApp-nummer." },
+      { title: "Vertel je prijzen en tijden", body: "Een paar vragen over je werk, Sam onthoudt het." },
+      { title: "Repareren. Sam doet de rest", body: "Sam antwoordt, plant in en herinnert." },
+    ],
+    price: { bullets: ["14 dagen gratis", "Geen creditcard", "Maandelijks opzegbaar"], button: "Start gratis" },
+  },
   otherLabelDomains: ["woefje.nl"],
 };
 

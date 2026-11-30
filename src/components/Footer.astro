@@ -1,9 +1,13 @@
 ---
 import { siteConfig } from "../../site.config";
+const links = [["Hoe het werkt", "/hoe-het-werkt/"], ["Prijs", "/prijs/"], ["Veelgestelde vragen", "/faq/"], ["Blog", "/blog/"], ["Klantverhalen", "/cases/"]];
 ---
-<footer class="mt-20 bg-soft">
+<footer class="mt-16 bg-soft">
   <div class="mx-auto max-w-5xl space-y-3 px-5 py-10 text-sm text-muted">
     <p><strong class="text-ink">{siteConfig.name}</strong> is een label van Codemation B.V. · KvK {siteConfig.kvk}</p>
+    <nav aria-label="Pagina's" class="flex flex-wrap gap-x-5 gap-y-2">
+      {links.map(([label, href]) => <a href={href} class="text-ink underline">{label}</a>)}
+    </nav>
     <nav aria-label="Juridisch" class="flex flex-wrap gap-x-5 gap-y-2">
       <a href="https://codemation.eu/nl/terms/" class="text-ink underline">Algemene voorwaarden van Codemation</a>
       <a href="https://codemation.eu/nl/privacy/" class="text-ink underline">Privacyverklaring van Codemation</a>

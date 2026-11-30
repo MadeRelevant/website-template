@@ -14,6 +14,9 @@ description: Add a page to this label site (a plain page, a blog post or a case)
 2. Add the page to `src/pages/llms.txt.ts` (the `pages` list) and to the navigation in `src/components/Header.astro` if visitors should find it.
 3. The sitemap picks it up by itself.
 
+## Sections
+A page can use the components in `src/components/sections/`: `PhoneChat`, `IconTiles`, `Steps`, `PersonaPhoto` (optional, empty without a real photo or quote), `PriceCard`, `Faq`, `CtaBlock`. Their words come from `siteConfig.home` in `site.config.ts`; the FAQ from `src/data/faq.ts`. A page that shows `Faq` and a FAQPage JSON-LD must pass the same items to both (`jsonLd.faqPage(items)`): the gate compares them.
+
 ## Then
 Run `GIT_SHA=local npm run build && npm test`. The gate names the page that fails (title length, description length, canonical, og image, JSON-LD, llms.txt). Fix the copy, not the gate. Then `npm run lighthouse` if you added images or scripts; the page must stay at 95 or higher mobile in all four categories.
-Never add client JavaScript, web fonts or third-party scripts without measuring Lighthouse first.
+Never add client JavaScript, third-party fonts or third-party scripts without measuring Lighthouse first.

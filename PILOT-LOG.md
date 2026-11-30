@@ -4,3 +4,4 @@ Every snag met while making a label site from this template: what went wrong, wh
 
 | Snag | Where fixed | Minutes lost |
 | --- | --- | --- |
+| Template had no visual sections (phone chat, tiles, steps, price card, CTA); the first label (Woefje) needed them | Template: `src/components/sections/`, `siteConfig.home`, theme `cta`/`ctaInk`/`card`/`headingFont`, setup and new-page skills | 90 |
