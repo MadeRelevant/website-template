@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
-/* The colours and font come from site.config.ts, set as CSS variables on <html> by the layout. */
+/* The colours and fonts come from site.config.ts, set as CSS variables on <html> by the layout. */
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
@@ -8,12 +9,16 @@
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
+  --color-card: var(--card);
+  --color-cta: var(--cta);
+  --color-cta-ink: var(--cta-ink);
   --font-sans: var(--font);
+  --font-heading: var(--heading-font);
 }
 
 @layer base {
   body { @apply bg-surface text-ink font-sans antialiased; }
-  h1 { @apply text-4xl font-bold tracking-tight sm:text-5xl; }
-  h2 { @apply text-2xl font-semibold tracking-tight sm:text-3xl; }
+  h1 { @apply font-heading text-4xl font-bold leading-[1.05] tracking-tight text-brand sm:text-5xl lg:text-6xl; }
+  h2 { @apply font-heading text-2xl font-bold tracking-tight sm:text-3xl; }
   a { @apply underline-offset-4; }
 }

@@ -1,20 +1,17 @@
 ---
 import Base from "../layouts/Base.astro";
+import CtaBlock from "../components/sections/CtaBlock.astro";
+import Steps from "../components/sections/Steps.astro";
 import { jsonLd } from "../lib/seo";
 import { siteConfig } from "../../site.config";
-const { name, assistantName, niche, signupUrl } = siteConfig;
+const { name, assistantName, home } = siteConfig;
 const title = `Zo werkt ${name}: je assistent in WhatsApp | ${name}`;
 const description = `Zo werkt ${name}: je meldt je aan, ${assistantName} leert hoe jouw zaak werkt en regelt afspraken, offertes en herinneringen in WhatsApp. Zonder installatie.`;
-const steps = [
-  ["Meld je aan", `Maak in een minuut een account op mijn.${siteConfig.domain}. Een creditcard is niet nodig.`],
-  [`Vertel ${assistantName} hoe jouw zaak werkt`, `Je beantwoordt een paar vragen over je werk als een van de ${niche}. ${assistantName} onthoudt het.`],
-  ["Laat het regelen", `${assistantName} neemt afspraken, offertes en herinneringen over. Je ziet alles terug in je app.`],
-];
 ---
 <Base title={title} description={description} path="/hoe-het-werkt/" structured={[jsonLd.organization(), jsonLd.breadcrumb([["Home", "/"], ["Hoe het werkt", "/hoe-het-werkt/"]])]}>
   <h1>Hoe {name} werkt</h1>
-  <ol class="mt-8 space-y-6">
-    {steps.map(([heading, body], i) => <li class="rounded-xl bg-soft p-6"><h2 class="text-xl">{i + 1}. {heading}</h2><p class="mt-2 text-muted">{body}</p></li>)}
-  </ol>
-  <p class="mt-10"><a href={signupUrl} class="inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-white no-underline hover:bg-brand-dark">Probeer {name} gratis</a></p>
+  <div class="mt-8 space-y-8">
+    <Steps steps={home.steps} withBody />
+    <div class="max-w-md"><CtaBlock /></div>
+  </div>
 </Base>

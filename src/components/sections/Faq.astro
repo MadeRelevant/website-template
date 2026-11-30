@@ -1,0 +1,12 @@
+---
+// The FAQ as <details>. The visible questions and answers must equal the FAQPage JSON-LD of the page (gate in scripts/gates.mjs): pass the SAME
+// items to jsonLd.faqPage(items) in the page's `structured` list. Items come from src/data/faq.ts.
+interface Props { items: { question: string; answer: string }[]; heading?: string; }
+const { items, heading = "Even checken" } = Astro.props;
+---
+<section aria-label={heading} class="space-y-2.5">
+  <h2 class="mb-1 text-brand">{heading}</h2>
+  {items.map(({ question, answer }) => (
+    <details class="rounded-[14px] bg-card px-4 py-3.5"><summary class="cursor-pointer text-base font-bold">{question}</summary><p class="mt-2 text-muted">{answer}</p></details>
+  ))}
+</section>

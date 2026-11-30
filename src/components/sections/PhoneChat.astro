@@ -1,0 +1,21 @@
+---
+// A WhatsApp conversation in a phone frame, in HTML and CSS (no image). Content: siteConfig.home.chat.
+import type { HomeContent } from "../../../site.config";
+interface Props { chat: HomeContent["chat"]; }
+const { chat } = Astro.props;
+---
+<section aria-label={chat.label} class="flex justify-center">
+  <div class="w-[300px] rounded-[36px] bg-ink p-2.5 shadow-[0_20px_40px_rgba(42,38,34,0.18)]">
+    <div class="overflow-hidden rounded-[28px] bg-[#ece5da]">
+      <div class="flex items-center gap-2.5 bg-brand px-4 py-3.5 text-white">
+        <div class="flex size-[34px] items-center justify-center rounded-full bg-cta font-bold text-cta-ink" aria-hidden="true">{chat.avatar}</div>
+        <div class="flex flex-col"><strong class="text-[15px]">{chat.title}</strong><span class="text-xs">{chat.subtitle}</span></div>
+      </div>
+      <div class="flex flex-col gap-2 px-3 pb-[18px] pt-3.5 text-sm leading-snug text-[#2a2622]">
+        {chat.messages.map((m) => m.from === "visitor"
+          ? <div class="max-w-[78%] self-end rounded-xl rounded-br-sm bg-[#d9f2c9] px-2.5 py-2">{m.text}</div>
+          : <div class="max-w-[82%] self-start rounded-xl rounded-bl-sm bg-white px-2.5 py-2">{m.text}</div>)}
+      </div>
+    </div>
+  </div>
+</section>

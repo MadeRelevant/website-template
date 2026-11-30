@@ -5,9 +5,10 @@ A GitHub template for a niche marketing site of a Codemation label. Each label i
 Start with the `setup` skill in a fresh copy. The other skills: `seo-geo`, `sales-copy`, `new-page`, `launch-checklist`.
 
 ## Rules
-- Astro 7 + Tailwind 4, static output, no client JavaScript unless measured against Lighthouse. No web fonts, no third-party requests.
+- Astro 7 + Tailwind 4, static output, no client JavaScript unless measured against Lighthouse. Web fonts only self-hosted (`@fontsource/*`, latin, font-display swap, only the weights used, imported in `src/styles/fonts.css`), no third-party requests.
 - All identity (name, domain, assistant, price, trial, theme, KvK, signup URL) lives in `site.config.ts`. Never write the price, the trial or the KvK by hand in a page.
 - Dutch, informal (je/jij), never u/uw. No em dashes.
+- The home page is built from `src/components/sections/` (PhoneChat, IconTiles, Steps, PersonaPhoto, PriceCard, Faq, CtaBlock); per-label words are `siteConfig.home`, colours/fonts `siteConfig.theme` (incl. `cta`, `ctaInk`, `card`, `headingFont`). PersonaPhoto renders nothing without a real photo or quote.
 - JSON-LD is built in `src/lib/seo.ts`; FAQ content lives once in `src/data/faq.ts`.
 - Copy of another label is never reused (`otherLabelDomains`, `scripts/copy-overlap.mjs`).
 - Fix copy to pass a gate, never loosen a gate.

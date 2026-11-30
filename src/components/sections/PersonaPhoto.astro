@@ -1,0 +1,20 @@
+---
+// A real photo of a customer with a real quote. Renders NOTHING until siteConfig.home.persona has a photo or a quote: never ship a placeholder
+// box, never invent a photo or a quote. Put the photo in public/ and point `photo.src` at it.
+import type { HomeContent } from "../../../site.config";
+interface Props { persona?: HomeContent["persona"]; }
+const { persona } = Astro.props;
+const photo = persona?.photo;
+const quote = persona?.quote ?? "";
+---
+{persona && (photo || quote !== "") && (
+  <section aria-label={persona.name ?? "Klant"} class="space-y-3">
+    {photo && <img src={photo.src} alt={photo.alt} loading="lazy" class="h-64 w-full rounded-[22px] object-cover" />}
+    {quote !== "" && (
+      <figure class="m-0">
+        <blockquote class="m-0 font-heading text-[22px] leading-snug text-brand">{quote}</blockquote>
+        {persona.name && <figcaption class="mt-2 text-sm text-muted">{persona.name}</figcaption>}
+      </figure>
+    )}
+  </section>
+)}
