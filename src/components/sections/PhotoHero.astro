@@ -17,12 +17,12 @@ const photo = home.photos?.hero;
   {photo ? (
     <div class="relative mb-[150px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
       <Photo photo={photo} eager widths={[400, 800, 1264]} sizes="(min-width: 1024px) 540px, calc(100vw - 40px)" captionClass="text-right" />
-      <PhoneChat chat={home.chat} class="absolute left-3 top-[calc(100%-100px)] origin-top-left scale-[0.62] lg:-left-14 lg:bottom-10 lg:top-auto lg:origin-bottom-left lg:scale-[0.85]" />
+      <PhoneChat chat={home.chat} class="absolute left-3 top-[calc(100%-100px)] origin-top-left scale-[0.62] lg:-left-[72px] lg:top-[72%] lg:scale-[0.7]" />
     </div>
   ) : (
     <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1"><PhoneChat chat={home.chat} /></div>
   )}
-  <div class="space-y-6 lg:col-start-1 lg:row-start-2 lg:max-w-md">
+  <div class="space-y-6 lg:col-start-1 lg:row-start-2 lg:max-w-sm">
     <CtaBlock id="start" left />
     <PriceAnchor />
   </div>
