@@ -4,11 +4,12 @@
 /** Icon names IconTiles can draw (inline SVG, see src/components/sections/icons.ts). */
 export type IconName = "chat" | "calendar" | "bell" | "check" | "clock" | "euro";
 
-import type { ImageMetadata } from "astro";
-
-/** A photo imported from src/assets (never public/), so astro:assets can make avif and webp variants. */
+/**
+ * A photo from src/assets/photos/ (never public/), so astro:assets can make avif and webp variants. It is named by file name, not imported
+ * here: Node loads this config without an image loader (check-site, tests). Photo.astro resolves it to an ImageMetadata.
+ */
 export interface HomePhoto {
-  image: ImageMetadata;
+  file: string;
   /** Honest alt text in Dutch: what is in the picture. */
   alt: string;
   /** Tiny muted line next to the photo, e.g. "AI-illustratie" while the photo is a placeholder. */
