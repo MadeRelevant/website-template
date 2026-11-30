@@ -26,7 +26,9 @@ if (analyticsAllowed(location.hostname, siteDomain)) {
     posthog.register(superProperties(siteSlug, location.search, internal));
     if (internal) posthog.register(internalProperties);
     posthog.capture("$pageview");
-    decorate({ anonId: posthog.get_distinct_id(), sessionId: posthog.get_session_id() });
+    // Do Not Track: PostHog captures nothing (respect_dnt), so the visitor id is not carried into links either.
+    const dnt = navigator.doNotTrack === "1" || (window as { doNotTrack?: string }).doNotTrack === "1";
+    if (!dnt) decorate({ anonId: posthog.get_distinct_id(), sessionId: posthog.get_session_id() });
 
     document.addEventListener("click", (event) => {
       const cta = (event.target as Element | null)?.closest<HTMLElement>("[data-cta]");
