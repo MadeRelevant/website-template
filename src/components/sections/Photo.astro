@@ -1,0 +1,29 @@
+---
+// One photo from src/assets/photos/ as avif + webp (astro:assets Picture) with a tiny muted caption. Explicit width and height come from the
+// image metadata. Pass `eager` for the single above-the-fold photo (LCP): eager + fetchpriority high. Everything else is lazy.
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { HomePhoto } from "../../../site.config";
+interface Props { photo: HomePhoto; sizes: string; widths: number[]; eager?: boolean; class?: string; captionClass?: string; }
+const { photo, sizes, widths, eager = false, class: className = "", captionClass = "" } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>("/src/assets/photos/*.{png,jpg,jpeg,webp,avif}", { eager: true });
+const image = files[`/src/assets/photos/${photo.file}`]?.default;
+if (!image) throw new Error(`Photo: src/assets/photos/${photo.file} does not exist`);
+---
+<figure class:list={["m-0", className]}>
+  <Picture
+    src={image}
+    alt={photo.alt}
+    formats={["avif", "webp"]}
+    fallbackFormat="jpg"
+    widths={widths}
+    sizes={sizes}
+    width={image.width}
+    height={image.height}
+    loading={eager ? "eager" : "lazy"}
+    decoding={eager ? "sync" : "async"}
+    fetchpriority={eager ? "high" : "auto"}
+    class="block h-auto w-full rounded-[4px]"
+  />
+  {photo.caption && <figcaption class:list={["mt-1 text-[11px] leading-none text-muted", captionClass]}>{photo.caption}</figcaption>}
+</figure>

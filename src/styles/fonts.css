@@ -1,0 +1,3 @@
+/* Self-hosted web fonts of this label, if any (Lighthouse mobile must stay >= 95: latin subset, font-display swap, only the weights used).
+   The template ships none and uses system fonts. A label runs `npm i @fontsource/<font>`, imports `@fontsource/<font>/latin-700.css` here
+   and sets `theme.font` and `theme.headingFont` in site.config.ts. */

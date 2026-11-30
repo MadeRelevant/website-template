@@ -1,0 +1,17 @@
+---
+// Three short value tiles with an inline icon. Content: siteConfig.home.tiles.
+import type { HomeContent } from "../../../site.config";
+import { icons } from "./icons";
+interface Props { tiles: HomeContent["tiles"]; label?: string; }
+const { tiles, label = "Wat het doet" } = Astro.props;
+---
+<ul aria-label={label} class="m-0 grid list-none gap-3 p-0 sm:grid-cols-3">
+  {tiles.map((tile) => (
+    <li class="flex items-center gap-4 rounded-2xl bg-card p-4 sm:flex-col sm:items-start sm:gap-3 sm:p-6">
+      <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-soft text-brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[tile.icon]} />
+      </span>
+      <p class="m-0 text-[17px] font-bold">{tile.text}</p>
+    </li>
+  ))}
+</ul>

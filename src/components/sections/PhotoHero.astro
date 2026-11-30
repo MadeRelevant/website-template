@@ -1,0 +1,29 @@
+---
+// Photo hero: headline, subline, call to action and the price anchor, left-aligned. With siteConfig.home.photos.hero the photo takes the right
+// half (full width on a phone) and the WhatsApp phone mockup overlaps its bottom-left corner. Without a photo the phone stands beside the text.
+import CtaBlock from "./CtaBlock.astro";
+import Photo from "./Photo.astro";
+import PhoneChat from "./PhoneChat.astro";
+import PriceAnchor from "./PriceAnchor.astro";
+import { siteConfig } from "../../../site.config";
+const { home } = siteConfig;
+const photo = home.photos?.hero;
+---
+<section class="grid gap-x-14 gap-y-7 lg:grid-cols-[5fr_6fr] lg:items-start">
+  <div class="space-y-3.5 lg:col-start-1 lg:row-start-1">
+    <h1>{home.headline.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
+    <p class="m-0 max-w-md text-lg leading-[1.45] text-muted sm:text-xl">{home.subline}</p>
+  </div>
+  {photo ? (
+    <div class="relative mb-[125px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
+      <Photo photo={photo} eager widths={[400, 800, 1264]} sizes="(min-width: 1024px) 540px, calc(100vw - 40px)" captionClass="text-right" />
+      <PhoneChat chat={home.chat} class="absolute left-3 top-[calc(100%-115px)] origin-top-left scale-[0.62] lg:-left-[72px] lg:top-[72%] lg:scale-[0.7]" />
+    </div>
+  ) : (
+    <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1"><PhoneChat chat={home.chat} /></div>
+  )}
+  <div class="space-y-6 lg:col-start-1 lg:row-start-2 lg:max-w-sm">
+    <CtaBlock id="start" left />
+    <PriceAnchor />
+  </div>
+</section>

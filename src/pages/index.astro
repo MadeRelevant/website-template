@@ -1,22 +1,24 @@
 ---
+// The home page is built from the section components in src/components/sections/; the words come from siteConfig.home (site.config.ts).
+// Order: photo hero (with the price anchor under the call to action), problem story, plain FAQ, closing price block.
 import Base from "../layouts/Base.astro";
+import Faq from "../components/sections/Faq.astro";
+import PhotoHero from "../components/sections/PhotoHero.astro";
+import PhotoStory from "../components/sections/PhotoStory.astro";
+import PriceBlock from "../components/sections/PriceBlock.astro";
+import { faq } from "../data/faq";
 import { jsonLd } from "../lib/seo";
-import { priceLabel, siteConfig } from "../../site.config";
-const { name, assistantName, niche, trialDays, signupUrl } = siteConfig;
+import { siteConfig } from "../../site.config";
+const { name, assistantName, niche, trialDays } = siteConfig;
 const title = `${name}: de slimme WhatsApp-assistent voor ${niche}`;
 const description = `${name} is de assistent voor ${niche}. ${assistantName} regelt afspraken, offertes en herinneringen in WhatsApp. Probeer ${trialDays} dagen gratis, zonder verplichtingen.`;
+const homeFaq = faq.slice(0, 3);
 ---
-<Base title={title} description={description} path="/" structured={[jsonLd.organization(), jsonLd.softwareApplication()]}>
-  <section class="space-y-6">
-    <h1>Minder administratie voor {niche}. {assistantName} regelt het in WhatsApp.</h1>
-    <p class="max-w-2xl text-lg text-muted">{name} is een assistent die het saaie werk overneemt: afspraken inplannen, offertes versturen, klanten herinneren. Jij werkt, {assistantName} appt.</p>
-    <p><a href={signupUrl} class="inline-block rounded-lg bg-brand px-6 py-3 font-semibold text-white no-underline hover:bg-brand-dark">Probeer {trialDays} dagen gratis</a></p>
-    <p class="text-sm text-muted">Daarna {priceLabel()} per maand, excl. btw. Maandelijks opzegbaar.</p>
-  </section>
-  <section class="mt-16 grid gap-6 sm:grid-cols-3" aria-labelledby="waarom">
-    <h2 id="waarom" class="sm:col-span-3">Waarom {name}</h2>
-    <div class="rounded-xl bg-soft p-6"><h3 class="font-semibold">Je klanten appen gewoon</h3><p class="mt-2 text-muted">Geen nieuwe app voor je klanten. {assistantName} praat mee in WhatsApp.</p></div>
-    <div class="rounded-xl bg-soft p-6"><h3 class="font-semibold">Jij houdt de controle</h3><p class="mt-2 text-muted">Je ziet wat {assistantName} heeft gedaan en grijpt in wanneer je wilt.</p></div>
-    <div class="rounded-xl bg-soft p-6"><h3 class="font-semibold">Binnen een dag aan het werk</h3><p class="mt-2 text-muted">Aanmelden, vertellen hoe jouw zaak werkt, klaar. Zonder installatie.</p></div>
-  </section>
+<Base title={title} description={description} path="/" structured={[jsonLd.organization(), jsonLd.softwareApplication(), jsonLd.faqPage(homeFaq)]}>
+  <div class="flex flex-col gap-16 sm:gap-24">
+    <PhotoHero />
+    <PhotoStory />
+    <Faq items={homeFaq} />
+    <PriceBlock />
+  </div>
 </Base>

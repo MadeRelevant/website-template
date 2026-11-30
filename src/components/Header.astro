@@ -1,13 +1,14 @@
 ---
 import { siteConfig } from "../../site.config";
+import LogoMark from "./LogoMark.astro";
 const links = [["Hoe het werkt", "/hoe-het-werkt/"], ["Prijs", "/prijs/"], ["Veelgestelde vragen", "/faq/"], ["Blog", "/blog/"], ["Klantverhalen", "/cases/"]];
 ---
-<header class="border-b border-soft">
-  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-    <a href="/" class="text-xl font-bold text-brand-dark no-underline">{siteConfig.name}</a>
-    <nav aria-label="Hoofdmenu" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-      {links.map(([label, href]) => <a href={href} class="text-muted hover:text-ink">{label}</a>)}
-      <a href={siteConfig.signupUrl} class="rounded-lg bg-brand px-4 py-2 font-semibold text-white no-underline hover:bg-brand-dark">Probeer gratis</a>
+<header>
+  <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-[18px]">
+    <a href="/" class="flex items-center gap-2 font-heading text-2xl font-bold lowercase text-brand no-underline"><LogoMark />{siteConfig.name}</a>
+    <nav aria-label="Hoofdmenu" class="flex items-center gap-x-5 text-sm">
+      {links.map(([label, href]) => <a href={href} class="hidden text-muted hover:text-ink md:inline">{label}</a>)}
+      <a href={siteConfig.signupUrl} data-cta="header" class="rounded-full border-2 border-brand px-3.5 py-2.5 text-[15px] font-bold text-brand no-underline hover:bg-brand hover:text-white">Probeer gratis</a>
     </nav>
   </div>
 </header>

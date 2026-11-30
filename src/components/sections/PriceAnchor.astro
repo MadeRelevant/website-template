@@ -1,0 +1,18 @@
+---
+// The price as one big block: "€29,99 per maand excl. btw", the anchor line and one supporting line. The price and "excl. btw" always show
+// (the gates need them); the anchor lines come from siteConfig.home.price and show only when set. `onDark` for use on the brand colour.
+import { priceLabel, siteConfig } from "../../../site.config";
+interface Props { onDark?: boolean; class?: string; }
+const { onDark = false, class: className = "" } = Astro.props;
+const { anchor, anchorDetail } = siteConfig.home.price;
+const amount = priceLabel().replace("€ ", "€");
+---
+<div class:list={["border-l-4 border-cta pl-4", className]}>
+  <p class:list={["m-0 flex flex-wrap items-baseline gap-x-2", onDark ? "text-white" : "text-brand"]}>
+    <span class="font-heading text-[56px] font-bold leading-none sm:text-[72px]">{amount}</span>
+    <span class="text-xl font-bold sm:text-2xl">per maand</span>
+    <span class:list={["text-base", onDark ? "text-white/85" : "text-muted"]}>excl. btw</span>
+  </p>
+  {anchor && <p class:list={["m-0 mt-2 font-heading text-2xl font-bold leading-tight sm:text-3xl", onDark ? "text-white" : "text-ink"]}>{anchor}</p>}
+  {anchorDetail && <p class:list={["m-0 mt-2 max-w-md text-base leading-snug", onDark ? "text-white/90" : "text-muted"]}>{anchorDetail}</p>}
+</div>

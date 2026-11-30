@@ -11,11 +11,11 @@ const site = Astro.site?.origin ?? origin;
 const canonical = new URL(path, site).href;
 const ogImage = new URL("/og.png", site).href;
 const { theme } = siteConfig;
-const vars = { "--brand": theme.brand, "--brand-dark": theme.brandDark, "--ink": theme.ink, "--muted": theme.muted, "--surface": theme.surface, "--soft": theme.soft, "--font": theme.font };
+const vars = { "--brand": theme.brand, "--brand-dark": theme.brandDark, "--ink": theme.ink, "--muted": theme.muted, "--surface": theme.surface, "--soft": theme.soft, "--card": theme.card, "--cta": theme.cta, "--cta-ink": theme.ctaInk, "--font": theme.font, "--heading-font": theme.headingFont };
 const buildSha = process.env.GIT_SHA || "dev";
 ---
 <!doctype html>
-<html lang="nl" style={vars}>
+<html lang="nl" style={vars} data-site-slug={siteConfig.slug} data-site-domain={siteConfig.domain} data-signup-url={siteConfig.signupUrl}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,7 +41,8 @@ const buildSha = process.env.GIT_SHA || "dev";
   </head>
   <body>
     <Header />
-    <main class="mx-auto max-w-5xl px-5 py-12"><slot /></main>
+    <main class="mx-auto max-w-5xl px-5 py-8 sm:py-12"><slot /></main>
     <Footer />
+    <script>import "../scripts/analytics";</script>
   </body>
 </html>
