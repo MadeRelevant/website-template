@@ -15,9 +15,9 @@ const photo = home.photos?.hero;
     <p class="m-0 max-w-md text-lg leading-[1.45] text-muted sm:text-xl">{home.subline}</p>
   </div>
   {photo ? (
-    <div class="relative mb-[150px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
+    <div class="relative mb-[110px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
       <Photo photo={photo} eager widths={[400, 800, 1264]} sizes="(min-width: 1024px) 540px, calc(100vw - 40px)" captionClass="text-right" />
-      <PhoneChat chat={home.chat} class="absolute left-3 top-[calc(100%-100px)] origin-top-left scale-[0.62] lg:-left-[72px] lg:top-[72%] lg:scale-[0.7]" />
+      <PhoneChat chat={home.chat} class="absolute left-3 top-[calc(100%-140px)] origin-top-left scale-[0.62] lg:-left-[72px] lg:top-[72%] lg:scale-[0.7]" />
     </div>
   ) : (
     <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1"><PhoneChat chat={home.chat} /></div>
