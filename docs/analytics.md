@@ -19,7 +19,11 @@ Every event carries the super properties `site`, the landing `utm_source`, `utm_
 | `faq_opened` | A FAQ question is opened | `question_index` (position in the list, never the text) |
 | `price_seen` | The price section (`data-price`) is half in view, once per page load | none |
 
-Nothing else is sent. No form or content text, ever. The ad parameters come from the landing URL only: memory persistence means a visitor who clicks on to another page of the site carries no `utm_*` on that page's events (the `$initial_utm_*` person properties set by PostHog on the first pageview are what you break down on).
+Nothing else is sent. No form or content text, ever. The ad parameters come from the landing URL and are kept on the way through the site (see Internal links).
+
+## Internal links
+
+Memory persistence forgets everything on the next page load, so every same-origin link (not the signup link, not external links, not `#anchors`) is rewritten, from its original href, to carry the landing's `utm_*`, `gclid` and `fbclid` and, once PostHog runs, `ph_anon=<distinct id>` and `ph_sid=<session id>`. The next page bootstraps PostHog from them (`bootstrap.distinctID` / `sessionID`) only when they are UUIDs; anything else is ignored. It then removes `ph_anon` and `ph_sid` from the address bar with `history.replaceState`, so a shared URL never carries someone's id. The ad parameters stay in the URL. One visit is therefore one visitor and one session across pages, and the signup link on the last page still carries the campaign and `ph_anon`.
 
 ## Signup link contract
 
