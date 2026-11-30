@@ -17,7 +17,7 @@ const description = `${name} is de assistent voor ${niche}. ${assistantName} reg
 const homeFaq = faq.slice(0, 3);
 ---
 <Base title={title} description={description} path="/" structured={[jsonLd.organization(), jsonLd.softwareApplication(), jsonLd.faqPage(homeFaq)]}>
-  <div class="space-y-8 sm:space-y-12">
+  <div class="flex flex-col gap-8 sm:gap-12">
     <div class="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-x-16">
       <div class="space-y-3.5 lg:col-start-1 lg:row-start-1">
         <h1>{home.headline.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
