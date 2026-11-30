@@ -88,6 +88,11 @@ export interface SiteConfig {
   kvk: string;
   /** Where "start free" goes: the label's own white-label app. */
   signupUrl: string;
+  /** Where existing customers log in: the same white-label app. */
+  signinUrl: string;
+  /** The label's own terms and privacy statement, served by the white-label app (never another brand's site). */
+  termsUrl: string;
+  privacyUrl: string;
   /** The words of the home page (hero, chat example, tiles, steps, price card, optional persona). */
   home: HomeContent;
   /** The domains of the other labels. The sales-copy skill refuses to reuse copy that appears on any of them (scripts/copy-overlap.mjs). */
@@ -121,6 +126,9 @@ export const siteConfig: SiteConfig = {
   trialDays: 14,
   kvk: "42196131",
   signupUrl: `https://mijn.${domain}/sign-up`,
+  signinUrl: `https://mijn.${domain}/sign-in`,
+  termsUrl: `https://mijn.${domain}/terms`,
+  privacyUrl: `https://mijn.${domain}/privacy`,
   home: {
     headline: ["Jij repareert.", "Sam appt."],
     subline: "Afspraken in je agenda, zonder je telefoon aan te raken met vette handen.",
