@@ -7,12 +7,12 @@ const links = [["Hoe het werkt", "/hoe-het-werkt/"], ["Prijs", "/prijs/"], ["Vee
     <p><strong class="text-ink">{siteConfig.name}</strong> is een label van Codemation B.V. · KvK {siteConfig.kvk}</p>
     <nav aria-label="Pagina's" class="flex flex-wrap gap-x-5 gap-y-2">
       {links.map(([label, href]) => <a href={href} class="text-ink underline">{label}</a>)}
+      <a href={siteConfig.signinUrl} data-signin="footer" class="text-ink underline">Inloggen</a>
     </nav>
-    <p class="max-w-2xl">We meten bezoeken zonder cookies. Als je je via deze site aanmeldt, koppelen we je bezoek aan je account. Meer lees je in de privacyverklaring.</p>
+    <p class="max-w-2xl">We meten bezoeken zonder cookies. Als je je via deze site aanmeldt, koppelen we je bezoek aan je account. Meer lees je in de <a href={siteConfig.privacyUrl} class="text-ink underline">privacyverklaring</a>.</p>
     <nav aria-label="Juridisch" class="flex flex-wrap gap-x-5 gap-y-2">
-      <a href="https://codemation.eu/nl/terms/" class="text-ink underline">Algemene voorwaarden van Codemation</a>
-      <a href="https://codemation.eu/nl/privacy/" class="text-ink underline">Privacyverklaring van Codemation</a>
-      <a href="https://codemation.eu/" class="text-ink underline">Meer over Codemation, het bedrijf achter {siteConfig.name}</a>
+      <a href={siteConfig.termsUrl} class="text-ink underline">Algemene voorwaarden</a>
+      <a href={siteConfig.privacyUrl} class="text-ink underline">Privacyverklaring</a>
     </nav>
   </div>
 </footer>

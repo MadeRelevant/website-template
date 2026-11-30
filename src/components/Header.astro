@@ -5,9 +5,10 @@ const links = [["Hoe het werkt", "/hoe-het-werkt/"], ["Prijs", "/prijs/"], ["Vee
 ---
 <header>
   <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-[18px]">
-    <a href="/" class="flex items-center gap-2 font-heading text-2xl font-bold lowercase text-brand no-underline"><LogoMark />{siteConfig.name}</a>
+    <a href="/" class="flex items-center gap-2 font-heading text-2xl font-semibold text-brand no-underline"><LogoMark />{siteConfig.name}</a>
     <nav aria-label="Hoofdmenu" class="flex items-center gap-x-5 text-sm">
       {links.map(([label, href]) => <a href={href} class="hidden text-muted hover:text-ink md:inline">{label}</a>)}
+      <a href={siteConfig.signinUrl} data-signin="header" class="text-[15px] text-muted no-underline hover:text-ink">Inloggen</a>
       <a href={siteConfig.signupUrl} data-cta="header" class="rounded-full border-2 border-brand px-3.5 py-2.5 text-[15px] font-bold text-brand no-underline hover:bg-brand hover:text-white">Probeer gratis</a>
     </nav>
   </div>
