@@ -53,6 +53,8 @@ export interface HomeContent {
 export interface SiteConfig {
   /** The brand name, shown in the header, the footer and the titles. */
   name: string;
+  /** Short id of this label in analytics: the `site` property on every event and on the signup link. `[a-z0-9-]{1,40}`. */
+  slug: string;
   /** The label's own domain, without protocol: the site is https://<domain>, its app is https://mijn.<domain>. */
   domain: string;
   /** What the niche is, in a few words, lowercase ("fietsenmakers"). */
@@ -97,6 +99,7 @@ const system = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, san
 
 export const siteConfig: SiteConfig = {
   name: "Fietsfix",
+  slug: "fietsfix",
   domain,
   niche: "fietsenmakers",
   assistantName: "Sam",
