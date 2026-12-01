@@ -23,7 +23,7 @@ carries it when the landing URL had one, so the app can apply the offer.
 
 ## Order of work
 
-1. [ ] Read `offer` in `adParamsFromSearch`; tests (with utm, alone, too long, bad characters, not repeated, kept across internal links); note in `docs/analytics.md`.
+1. [x] Read `offer` in `adParamsFromSearch`; tests (with utm, alone, too long, bad characters, not repeated, kept across internal links); note in `docs/analytics.md`. Done: `offerPattern` exported from `src/lib/analytics.ts`; `offer` also rides along as a super property.
 
 ## Risks
 

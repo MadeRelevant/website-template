@@ -64,7 +64,10 @@ export const internalProperties = { internal_account: true } as const;
 export const adParams = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"] as const;
 export const maxParamLength = 100;
 
-/** The ad parameters present in a query string, empty and over-long values dropped. */
+/** The campaign offer code: 1 to 32 characters of letters, digits, `_` and `-`. Anything else is dropped, never trimmed. */
+export const offerPattern = /^[A-Za-z0-9_-]{1,32}$/;
+
+/** The ad parameters (and a valid `offer`) present in a query string, empty, over-long and invalid values dropped. */
 export function adParamsFromSearch(search: string): Record<string, string> {
   const query = new URLSearchParams(search);
   const found: Record<string, string> = {};
@@ -72,6 +75,8 @@ export function adParamsFromSearch(search: string): Record<string, string> {
     const value = query.get(name);
     if (value && value.length <= maxParamLength) found[name] = value;
   }
+  const offer = query.get("offer");
+  if (offer && offerPattern.test(offer)) found.offer = offer;
   return found;
 }
 
@@ -84,7 +89,7 @@ export function superProperties(slug: string, search: string, internal: boolean)
 }
 
 /**
- * The signup link with the contract parameters appended, existing parameters kept: the five utm_*, gclid, fbclid, `site=<slug>` and, when
+ * The signup link with the contract parameters appended, existing parameters kept: the five utm_*, gclid, fbclid, a valid `offer`, `site=<slug>` and, when
  * analytics runs, `ph_anon=<distinct id>`. The platform reads exactly these names. A parameter the link already has is not repeated.
  */
 export function buildSignupUrl(href: string, opts: { search: string; slug: string; anonId?: string }): string {

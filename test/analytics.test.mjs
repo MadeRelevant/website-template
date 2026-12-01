@@ -79,6 +79,24 @@ test("rebuilding from the original link never duplicates a parameter", () => {
   assert.equal(buildSignupUrl(once, { search: "?utm_source=a", slug: "woefje", anonId: "z" }), `${signup}?utm_source=a&site=woefje&ph_anon=z`);
 });
 
+test("offer is forwarded with the utm parameters and alone", () => {
+  assert.equal(buildSignupUrl(signup, { search: "?utm_source=facebook&offer=ZOMER-25_a", slug: "woefje" }), `${signup}?utm_source=facebook&offer=ZOMER-25_a&site=woefje`);
+  assert.equal(buildSignupUrl(signup, { search: "?offer=ABC", slug: "woefje" }), `${signup}?offer=ABC&site=woefje`);
+});
+
+test("offer is dropped when empty, too long or with other characters", () => {
+  for (const bad of ["", "x".repeat(33), "a b", "a.b", "a%26b=1", "é", "a/b"]) {
+    assert.deepEqual(adParamsFromSearch(`?offer=${encodeURIComponent(bad)}`), {}, bad);
+  }
+  assert.equal(adParamsFromSearch(`?offer=${"x".repeat(32)}`).offer, "x".repeat(32));
+});
+
+test("offer is not repeated when the link already has it", () => {
+  assert.equal(buildSignupUrl(`${signup}?offer=OLD`, { search: "?offer=NEW", slug: "woefje" }), `${signup}?offer=OLD&site=woefje`);
+  const once = buildSignupUrl(signup, { search: "?offer=NEW", slug: "woefje" });
+  assert.equal(buildSignupUrl(once, { search: "?offer=NEW", slug: "woefje" }), once);
+});
+
 import { bootstrapFromSearch, buildInternalUrl, isInternalHref, stripIdentityParams } from "../src/lib/analytics.ts";
 
 const origin = "https://woefje.nl";
@@ -114,4 +132,8 @@ test("bootstrap needs a uuid ph_anon; ph_sid only counts when it is a uuid too",
 test("the ids leave the address bar, the ad parameters stay", () => {
   assert.equal(stripIdentityParams(`?utm_source=a&ph_anon=${anon}&ph_sid=${sid}&x=1`), "?utm_source=a&x=1");
   assert.equal(stripIdentityParams(`?ph_anon=${anon}`), "");
+});
+
+test("offer survives navigation between pages like the utm parameters", () => {
+  assert.equal(buildInternalUrl("/prijs/", { origin: "https://woefje.nl", search: "?utm_source=a&offer=ZOMER" }), "/prijs/?utm_source=a&offer=ZOMER");
 });
