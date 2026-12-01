@@ -29,7 +29,7 @@ Memory persistence forgets everything on the next page load, so every same-origi
 
 Every link starting with `siteConfig.signupUrl` (`https://mijn.<domain>/sign-up`) is rewritten in the browser, from its original href, with these plain query parameters appended, existing ones kept (`buildSignupUrl`):
 
-`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `gclid`, `fbclid` (from the landing URL, when present), `site=<slug>`, `ph_anon=<posthog distinct id>`.
+`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `gclid`, `fbclid`, `offer` (from the landing URL, when present; `offer` only as 1 to 32 characters of `A-Za-z0-9_-`), `site=<slug>`, `ph_anon=<posthog distinct id>`.
 
 Values use `encodeURIComponent`; a value over 100 characters is dropped. Without analytics running (not production) the ad parameters and `site` still pass, `ph_anon` does not. The platform reads exactly these names: do not rename them. A new signup button needs only `href={siteConfig.signupUrl}` plus `data-cta="<location>"`.
 
