@@ -9,6 +9,7 @@ Start with the `setup` skill in a fresh copy. The other skills: `seo-geo`, `sale
 - All identity (name, domain, assistant, price, trial, theme, KvK, signup URL) lives in `site.config.ts`. Never write the price, the trial or the KvK by hand in a page.
 - Dutch, informal (je/jij), never u/uw. No em dashes.
 - The home page is built from `src/components/sections/` (PhoneChat, IconTiles, Steps, PersonaPhoto, PriceCard, Faq, CtaBlock); per-label words are `siteConfig.home`, colours/fonts `siteConfig.theme` (incl. `cta`, `ctaInk`, `card`, `headingFont`). PersonaPhoto renders nothing without a real photo or quote.
+- The price shows live: `src/scripts/live-price.ts` (production domain only, 3 s timeout, ~1 KB, deferred) replaces every `[data-live-price]` amount with `monthlyCents` (the `tier_starter` plan, else the only plan) from `https://mijn.<domain>/api/public/prices` (`src/lib/live-price.ts`). The built-in price from `site.config.ts` is in the HTML and stays on any error, timeout or malformed body. Wrap a new price in `€<span data-live-price>{formatAmount(cents)}</span>`.
 - JSON-LD is built in `src/lib/seo.ts`; FAQ content lives once in `src/data/faq.ts`.
 - Copy of another label is never reused (`otherLabelDomains`, `scripts/copy-overlap.mjs`).
 - Fix copy to pass a gate, never loosen a gate.
@@ -20,7 +21,7 @@ Start with the `setup` skill in a fresh copy. The other skills: `seo-geo`, `sale
 - `npm run og`: writes the placeholder `public/og.png` (1200x630).
 
 ## Gates (all in `scripts/gates.mjs`)
-Per page: title 50 to 60 characters, description 140 to 160, canonical, og:image PNG of exactly 1200x630, `lang="nl"`, `build-sha` meta, valid JSON-LD (Organization with parentOrganization Codemation B.V.; SoftwareApplication with an EUR Offer at the config price, excl. VAT, home and price page; FAQPage identical to the visible FAQ). Site: sitemap covers every indexable page, robots.txt allows GPTBot, ClaudeBot, PerplexityBot and Google-Extended, llms.txt lists every page.
+Per page: title 50 to 60 characters, description 140 to 160, canonical, og:image PNG of exactly 1200x630, `lang="nl"`, `build-sha` meta, valid JSON-LD (Organization with parentOrganization Codemation B.V.; SoftwareApplication with an EUR Offer at the config price, excl. VAT, home and price page; FAQPage identical to the visible FAQ). Live price: `checkLivePrice` (run by `scripts/check-site.mjs` after `astro build`): the endpoint must answer the config price, else the build fails naming both. `LIVE_PRICE_URL` points the gate at a stub (tests). An endpoint that cannot be read fails the build, except that this template skips it, logging why, when the host does not resolve (the example label Fietsfix has no app); a real label deletes `skipWhenHostNotLive` in `check-site.mjs` once its app is live. Site: sitemap covers every indexable page, robots.txt allows GPTBot, ClaudeBot, PerplexityBot and Google-Extended, llms.txt lists every page.
 
 ## Deploy
 `.github/workflows/site.yml`: PR runs build, gates, tests, Lighthouse. A push to main also builds the nginx image `ghcr.io/maderelevant/site-<repo>:main-<sha>` and commits the tag into `deploy/site.yaml` (`[skip ci]`), which the gitops chart `charts/landing-site` reads (`image.repository`, `image.tag`, `domain`, `replicas`). The image holds no secrets.

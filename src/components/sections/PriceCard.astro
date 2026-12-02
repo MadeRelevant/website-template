@@ -1,12 +1,13 @@
 ---
-// The price card. The price, the trial and "excl. btw" come from the config (the gates check them); bullets and button from siteConfig.home.price.
-import { priceLabel, siteConfig } from "../../../site.config";
+// The price card. The price (live from the label's app once loaded, src/scripts/live-price.ts), the trial and "excl. btw" come from the config (the gates check them); bullets and button from siteConfig.home.price.
+import { siteConfig } from "../../../site.config";
+import { formatAmount } from "../../lib/live-price";
 const { price } = siteConfig.home;
-const amount = priceLabel().replace("€ ", "€");
+const amount = formatAmount(siteConfig.priceMonthlyExclVatCents);
 ---
 <section aria-label="Prijs" data-price>
   <div class="flex max-w-xl flex-col gap-2.5 rounded-[22px] bg-brand p-6 text-white">
-    <div class="flex items-baseline gap-1.5"><span class="font-heading text-[44px] font-bold">{amount}</span><span class="text-base">per maand</span></div>
+    <div class="flex items-baseline gap-1.5"><span class="font-heading text-[44px] font-bold">€<span data-live-price>{amount}</span></span><span class="text-base">per maand</span></div>
     <p class="m-0 text-[15px]">excl. btw{price.note ? ` · ${price.note}` : ""}</p>
     <ul class="my-1.5 list-disc pl-5 text-base leading-[1.7]">{price.bullets.map((b) => <li>{b}</li>)}</ul>
     <a href={siteConfig.signupUrl} data-cta="price" class="block rounded-[14px] bg-cta p-4 text-center text-lg font-bold text-cta-ink no-underline hover:brightness-95">{price.button}</a>
