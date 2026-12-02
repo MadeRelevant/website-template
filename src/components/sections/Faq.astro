@@ -13,7 +13,7 @@ const amount = formatAmount(siteConfig.priceMonthlyExclVatCents);
   <h2 class="mb-3 text-brand">{heading}</h2>
   <div class="border-b border-ink/20">
     {items.map(({ question, answer }, index) => (
-      <details data-faq-index={index} class="border-t border-ink/20 py-4"><summary class="cursor-pointer text-lg font-bold">{question}</summary><p class="mb-0 mt-2 text-muted">{answer.split(label).map((part, i) => <Fragment>{i > 0 && <Fragment>€ <span data-live-price>{amount}</span></Fragment>}{part}</Fragment>)}</p></details>
+      <details data-faq-index={index} class="border-t border-ink/20 py-4"><summary class="cursor-pointer text-lg font-bold">{question}</summary><p data-trial class="mb-0 mt-2 text-muted">{answer.split(label).map((part, i) => <Fragment>{i > 0 && <Fragment>€ <span data-live-price>{amount}</span><s data-list-price hidden class="ml-1"></s></Fragment>}{part}</Fragment>)}{answer.includes(label) && <span data-offer-line hidden class="ml-1 font-bold"></span>}</p></details>
     ))}
   </div>
 </section>

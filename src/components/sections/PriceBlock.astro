@@ -10,7 +10,7 @@ const line = price.bullets.map((b) => b.charAt(0).toLowerCase() + b.slice(1)).jo
   <div class="grid gap-7 md:grid-cols-[1fr_auto] md:items-end">
     <div class="space-y-4">
       <PriceAnchor onDark />
-      <p class="m-0 text-base font-bold">{line}</p>
+      <p data-trial class="m-0 text-base font-bold">{line}</p>
     </div>
     <a href={siteConfig.signupUrl} data-cta="price" class="block rounded-2xl bg-cta px-8 py-[18px] text-center text-[19px] font-bold text-cta-ink no-underline hover:brightness-95">{price.button}</a>
   </div>

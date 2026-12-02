@@ -19,10 +19,15 @@ export const formatAmount = (cents: number): string => (cents % 100 === 0 ? Stri
 export function monthlyCents(body: unknown): number | null {
   if (typeof body !== "object" || body === null) return null;
   const { currency, plans } = body as { currency?: unknown; plans?: unknown };
-  if (currency !== "EUR" || !Array.isArray(plans)) return null;
-  const entry = plans.find((p) => p?.product === livePlanProduct) ?? (plans.length === 1 ? plans[0] : undefined);
-  const cents = entry?.monthlyCents;
+  if (currency !== "EUR") return null;
+  const cents = pickPlan<{ monthlyCents?: unknown }>(plans)?.monthlyCents;
   return typeof cents === "number" && Number.isSafeInteger(cents) && cents > 0 ? cents : null;
+}
+
+/** The label's plan in a list of plans: the `tier_starter` one, else the only plan, else undefined. Shared by the live price and the offer. */
+export function pickPlan<T extends { product?: unknown }>(plans: unknown): T | undefined {
+  if (!Array.isArray(plans)) return undefined;
+  return plans.find((p) => p?.product === livePlanProduct) ?? (plans.length === 1 ? plans[0] : undefined);
 }
 
 export interface LivePriceOptions {
@@ -30,8 +35,8 @@ export interface LivePriceOptions {
   timeoutMs?: number;
 }
 
-/** Reads the endpoint and returns the label's cents. Throws, naming the reason, on an error, a non-200, a timeout or a malformed body. */
-export async function loadLivePrice(url: string, { fetchImpl = fetch, timeoutMs = livePriceTimeoutMs }: LivePriceOptions = {}): Promise<number> {
+/** Reads a JSON endpoint. Throws, naming the reason, on an error, a non-200, a timeout or a body that is not JSON. */
+export async function readJson(url: string, { fetchImpl = fetch, timeoutMs = livePriceTimeoutMs }: LivePriceOptions = {}): Promise<unknown> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -47,10 +52,15 @@ export async function loadLivePrice(url: string, { fetchImpl = fetch, timeoutMs 
   }
 }
 
-async function read(url: string, fetchImpl: typeof fetch, signal: AbortSignal): Promise<number> {
+async function read(url: string, fetchImpl: typeof fetch, signal: AbortSignal): Promise<unknown> {
   const response = await fetchImpl(url, { signal });
   if (!response.ok) throw new Error(`answered ${response.status}`);
-  const cents = monthlyCents(await response.json().catch(() => null));
+  return response.json().catch(() => null);
+}
+
+/** Reads the endpoint and returns the label's cents. Throws, naming the reason, on an error, a non-200, a timeout or a malformed body. */
+export async function loadLivePrice(url: string, options: LivePriceOptions = {}): Promise<number> {
+  const cents = monthlyCents(await readJson(url, options));
   if (cents === null) throw new Error(`answered a body without a ${livePlanProduct} monthly price in euro cents`);
   return cents;
 }
