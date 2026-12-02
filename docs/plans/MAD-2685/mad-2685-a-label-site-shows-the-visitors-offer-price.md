@@ -34,7 +34,7 @@ Spec: https://linear.app/maderelevant/document/spec-a-campaign-offer-turns-an-ad
 
 ## Order of work
 
-1. [ ] Helpers (`parseOffer`, `offerTexts`, `offerUrl`, `fetchOffer`), the script step after the live price, markup hooks (`data-list-price`, `data-offer-line`, `data-trial`), tests, CLAUDE.md → verify: `npm test`, `GIT_SHA=local npm run build`, `npm run lighthouse`
+1. [x] Helpers (`parseOffer`, `offerTexts`, `offerUrl`, `fetchOffer`), the script step after the live price, markup hooks (`data-list-price`, `data-offer-line`, `data-trial`), tests, CLAUDE.md → verify: `npm test`, `GIT_SHA=local npm run build`, `npm run lighthouse`. Note: `pickPlan`/`readJson` now live in `src/lib/live-price.ts`; the script runs both fetches in parallel and applies live price, then offer.
 
 ## Risks
 

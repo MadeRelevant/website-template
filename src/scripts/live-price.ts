@@ -1,14 +1,43 @@
 // Replaces the built-in price with the one the label's app answers, on the production domain only (never on localhost or a preview: there is
 // nothing to ask and a failed request would be a console error). Every `[data-live-price]` holds the amount after the euro sign. Any failure,
 // a slow answer (3 s) or a malformed body leaves the built-in price in place; the JSON-LD and llms.txt stay built from site.config.ts.
+// A visitor with a valid `offer` code gets the offer step after that (src/lib/offer.ts): the offer price in the same places, the list price
+// struck (`[data-list-price]`), one line (`[data-offer-line]`) and the offer's trial length in every `[data-trial]` text. A dead code or any failure changes nothing.
 import { analyticsAllowed } from "../lib/analytics";
 import { fetchLiveCents, formatAmount, pricesUrl } from "../lib/live-price";
+import { fetchOffer, offerCode, offerUrl, withTrialDays, type OfferTexts } from "../lib/offer";
 
-const { siteDomain = "" } = document.documentElement.dataset;
+const { siteDomain = "", trialDays = "" } = document.documentElement.dataset;
 const targets = document.querySelectorAll<HTMLElement>("[data-live-price]");
 
-if (targets.length > 0 && analyticsAllowed(location.hostname, siteDomain)) {
-  void fetchLiveCents(pricesUrl(siteDomain)).then((cents) => {
+function showOffer(texts: OfferTexts): void {
+  if (texts.price) {
+    const { offer, list } = texts.price;
+    for (const el of targets) el.textContent = offer;
+    for (const el of document.querySelectorAll<HTMLElement>("[data-list-price]")) {
+      el.textContent = `€${list}`;
+      el.hidden = false;
+    }
+  }
+  for (const el of document.querySelectorAll<HTMLElement>("[data-offer-line]")) {
+    el.textContent = texts.line;
+    el.hidden = false;
+  }
+  const builtIn = Number(trialDays);
+  if (texts.trialDays !== undefined && Number.isInteger(builtIn)) {
+    for (const el of document.querySelectorAll<HTMLElement>("[data-trial]")) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) node.textContent = withTrialDays(node.textContent ?? "", builtIn, texts.trialDays);
+    }
+  }
+}
+
+if (analyticsAllowed(location.hostname, siteDomain)) {
+  const code = offerCode(location.search);
+  const live = fetchLiveCents(pricesUrl(siteDomain));
+  const offer = code ? fetchOffer(offerUrl(siteDomain, code)) : Promise.resolve(null);
+  void Promise.all([live, offer]).then(([cents, texts]) => {
     if (cents !== null) for (const el of targets) el.textContent = formatAmount(cents);
+    if (texts) showOffer(texts);
   });
 }

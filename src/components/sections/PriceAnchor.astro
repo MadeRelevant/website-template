@@ -11,9 +11,11 @@ const amount = formatAmount(siteConfig.priceMonthlyExclVatCents);
 <div class:list={["border-l-4 border-cta pl-4", className]}>
   <p class:list={["m-0 flex flex-wrap items-baseline gap-x-2", onDark ? "text-white" : "text-brand"]}>
     <span class="font-heading text-[56px] font-bold leading-none sm:text-[72px]">€<span data-live-price>{amount}</span></span>
+    <s data-list-price hidden class:list={["text-xl", onDark ? "text-white/85" : "text-muted"]}></s>
     <span class="text-xl font-bold sm:text-2xl">per maand</span>
     <span class:list={["text-base", onDark ? "text-white/85" : "text-muted"]}>excl. btw</span>
   </p>
+  <p data-offer-line hidden class:list={["m-0 mt-2 text-base font-bold", onDark ? "text-white" : "text-ink"]}></p>
   {anchor && <p class:list={["m-0 mt-2 font-heading text-2xl font-bold leading-tight sm:text-3xl", onDark ? "text-white" : "text-ink"]}>{anchor}</p>}
   {anchorDetail && <p class:list={["m-0 mt-2 max-w-md text-base leading-snug", onDark ? "text-white/90" : "text-muted"]}>{anchorDetail}</p>}
 </div>

@@ -5,6 +5,6 @@ interface Props { id?: string; location?: string; label?: string; note?: string;
 const { id, location = "hero", label = siteConfig.home.cta.label, note = siteConfig.home.cta.note, left = false } = Astro.props;
 ---
 <div id={id} class="flex flex-col gap-2">
-  <a href={siteConfig.signupUrl} data-cta={location} class="block rounded-2xl bg-cta px-5 py-[18px] text-center text-[19px] font-bold text-cta-ink no-underline hover:brightness-95">{label}</a>
+  <a href={siteConfig.signupUrl} data-cta={location} data-trial class="block rounded-2xl bg-cta px-5 py-[18px] text-center text-[19px] font-bold text-cta-ink no-underline hover:brightness-95">{label}</a>
   <p class:list={["m-0 text-sm text-muted", !left && "text-center"]}>{note}</p>
 </div>

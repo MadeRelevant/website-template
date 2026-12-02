@@ -7,9 +7,10 @@ const amount = formatAmount(siteConfig.priceMonthlyExclVatCents);
 ---
 <section aria-label="Prijs" data-price>
   <div class="flex max-w-xl flex-col gap-2.5 rounded-[22px] bg-brand p-6 text-white">
-    <div class="flex items-baseline gap-1.5"><span class="font-heading text-[44px] font-bold">€<span data-live-price>{amount}</span></span><span class="text-base">per maand</span></div>
+    <div class="flex items-baseline gap-1.5"><span class="font-heading text-[44px] font-bold">€<span data-live-price>{amount}</span></span><s data-list-price hidden class="text-base"></s><span class="text-base">per maand</span></div>
+    <p data-offer-line hidden class="m-0 text-[15px] font-bold"></p>
     <p class="m-0 text-[15px]">excl. btw{price.note ? ` · ${price.note}` : ""}</p>
-    <ul class="my-1.5 list-disc pl-5 text-base leading-[1.7]">{price.bullets.map((b) => <li>{b}</li>)}</ul>
+    <ul data-trial class="my-1.5 list-disc pl-5 text-base leading-[1.7]">{price.bullets.map((b) => <li>{b}</li>)}</ul>
     <a href={siteConfig.signupUrl} data-cta="price" class="block rounded-[14px] bg-cta p-4 text-center text-lg font-bold text-cta-ink no-underline hover:brightness-95">{price.button}</a>
   </div>
 </section>
