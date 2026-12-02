@@ -48,6 +48,8 @@ export function parseOffer(body: unknown): Offer | null {
   return valid ? { code, terms, trialDays, plans } : null;
 }
 
+const trialWords = (days: number): string => `${days} ${days === 1 ? "dag" : "dagen"}`;
+
 /** "0,00" for a free month (formatAmount would write "0"); every other amount as the pages write it. */
 const offerAmount = (cents: number): string => (cents === 0 ? "0,00" : formatAmount(cents));
 
@@ -67,7 +69,7 @@ export function offerTexts(offer: Offer): OfferTexts | null {
     }
     case "longer-trial": {
       const days = offer.trialDays;
-      return days === null ? null : { line: `Jouw aanbieding ${code} · ${days} dagen gratis`, trialDays: days };
+      return days === null ? null : { line: `Jouw aanbieding ${code} · ${trialWords(days)} gratis`, trialDays: days };
     }
   }
 }
@@ -82,7 +84,12 @@ export async function fetchOffer(url: string, options?: LivePriceOptions): Promi
   }
 }
 
-const trialWords = (days: number): string => `${days} ${days === 1 ? "dag" : "dagen"}`;
-
 /** The text with the built-in trial length ("14 dagen") written as the offer's ("30 dagen"); the text unchanged when it does not name it. */
-export const withTrialDays = (text: string, builtInDays: number, days: number): string => text.replace(new RegExp(`\\b${builtInDays} dagen\\b`, "g"), trialWords(days));
+export const withTrialDays = (text: string, builtInDays: number, days: number): string =>
+  !Number.isSafeInteger(builtInDays) || builtInDays < 1 ? text : text.replace(new RegExp(`\\b${builtInDays} dagen\\b`, "g"), trialWords(days));
+
+/** What the page asks the app: the live price only with a price element on the page, the offer only with a valid code and something to fill. */
+export const requestsFor = (page: { prices: number; offerHooks: number; search: string }): { live: boolean; offerCode: string | null } => ({
+  live: page.prices > 0,
+  offerCode: page.prices + page.offerHooks > 0 ? offerCode(page.search) : null,
+});

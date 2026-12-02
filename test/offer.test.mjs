@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { analyticsAllowed } from "../src/lib/analytics.ts";
-import { fetchOffer, offerCode, offerTexts, offerUrl, parseOffer, withTrialDays } from "../src/lib/offer.ts";
+import { fetchOffer, offerCode, offerTexts, requestsFor, offerUrl, parseOffer, withTrialDays } from "../src/lib/offer.ts";
 
 const answer = (body, status = 200) => async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
 const plan = { product: "tier_starter", listMonthlyCents: 2999, offerMonthlyCents: 1499 };
@@ -74,4 +74,19 @@ test("no request off the production domain: the gate the script uses", () => {
   assert.equal(analyticsAllowed("woefje.nl", "woefje.nl"), true);
   for (const host of ["localhost", "preview-123.example.com", "woefje.nl.evil.test"]) assert.equal(analyticsAllowed(host, "woefje.nl"), false, host);
   assert.equal(analyticsAllowed("woefje.nl", ""), false);
+});
+
+test("a 1-day trial reads singular, in the line and in the rewrite", async () => {
+  assert.equal((await fetchOffer("u", { fetchImpl: answer(trial({ trialDays: 1, terms: { kind: "longer-trial", days: 1 } })) })).line, "Jouw aanbieding LANG · 1 dag gratis");
+  assert.equal(withTrialDays("Probeer 14 dagen gratis", 14, 1), "Probeer 1 dag gratis");
+});
+
+test("the trial is not rewritten without a positive whole built-in trial length", () => {
+  for (const builtIn of [0, NaN, -1, 1.5]) assert.equal(withTrialDays("0 dagen gratis, 14 dagen", builtIn, 30), "0 dagen gratis, 14 dagen");
+});
+
+test("a page without a price element asks for no price; the offer needs a code and something to fill", () => {
+  assert.deepEqual(requestsFor({ prices: 0, offerHooks: 0, search: "?offer=X" }), { live: false, offerCode: null });
+  assert.deepEqual(requestsFor({ prices: 0, offerHooks: 2, search: "?offer=X" }), { live: false, offerCode: "X" });
+  assert.deepEqual(requestsFor({ prices: 3, offerHooks: 0, search: "" }), { live: true, offerCode: null });
 });

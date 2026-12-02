@@ -5,7 +5,7 @@
 // struck (`[data-list-price]`), one line (`[data-offer-line]`) and the offer's trial length in every `[data-trial]` text. A dead code or any failure changes nothing.
 import { analyticsAllowed } from "../lib/analytics";
 import { fetchLiveCents, formatAmount, pricesUrl } from "../lib/live-price";
-import { fetchOffer, offerCode, offerUrl, withTrialDays, type OfferTexts } from "../lib/offer";
+import { fetchOffer, offerUrl, requestsFor, withTrialDays, type OfferTexts } from "../lib/offer";
 
 const { siteDomain = "", trialDays = "" } = document.documentElement.dataset;
 const targets = document.querySelectorAll<HTMLElement>("[data-live-price]");
@@ -24,7 +24,7 @@ function showOffer(texts: OfferTexts): void {
     el.hidden = false;
   }
   const builtIn = Number(trialDays);
-  if (texts.trialDays !== undefined && Number.isInteger(builtIn)) {
+  if (texts.trialDays !== undefined) {
     for (const el of document.querySelectorAll<HTMLElement>("[data-trial]")) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) node.textContent = withTrialDays(node.textContent ?? "", builtIn, texts.trialDays);
@@ -33,8 +33,9 @@ function showOffer(texts: OfferTexts): void {
 }
 
 if (analyticsAllowed(location.hostname, siteDomain)) {
-  const code = offerCode(location.search);
-  const live = fetchLiveCents(pricesUrl(siteDomain));
+  const offerHooks = document.querySelectorAll("[data-list-price], [data-offer-line], [data-trial]").length;
+  const { live: wantsLive, offerCode: code } = requestsFor({ prices: targets.length, offerHooks, search: location.search });
+  const live = wantsLive ? fetchLiveCents(pricesUrl(siteDomain)) : Promise.resolve(null);
   const offer = code ? fetchOffer(offerUrl(siteDomain, code)) : Promise.resolve(null);
   void Promise.all([live, offer]).then(([cents, texts]) => {
     if (cents !== null) for (const el of targets) el.textContent = formatAmount(cents);
