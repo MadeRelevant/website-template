@@ -2,6 +2,6 @@
 # CI rewrites image.repository and image.tag on every push to main (.github/workflows/site.yml); `domain` is set by the setup skill.
 image:
   repository: ghcr.io/maderelevant/site-website-template
-  tag: main-85923f4f605eff3118087c892167595a1c6fe258
+  tag: main-5948fa4aac8bd9316b6b2073e591e55de61eee29
 domain: fietsfix.example
 replicas: 1
