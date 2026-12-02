@@ -2,13 +2,18 @@
 // The FAQ as plain <details> with thin rules between the questions. The visible questions and answers must equal the FAQPage JSON-LD of the page
 // (gate in scripts/gates.mjs): pass the SAME items to jsonLd.faqPage(items) in the page's `structured` list. Items come from src/data/faq.ts.
 interface Props { items: { question: string; answer: string }[]; heading?: string; }
+import { priceLabel, siteConfig } from "../../../site.config";
+import { formatAmount } from "../../lib/live-price";
 const { items, heading = "Even checken" } = Astro.props;
+// The price in an answer (the text is the same as in the FAQPage JSON-LD) gets its amount wrapped, so src/scripts/live-price.ts can replace it.
+const label = priceLabel();
+const amount = formatAmount(siteConfig.priceMonthlyExclVatCents);
 ---
 <section aria-label={heading} class="max-w-2xl">
   <h2 class="mb-3 text-brand">{heading}</h2>
   <div class="border-b border-ink/20">
     {items.map(({ question, answer }, index) => (
-      <details data-faq-index={index} class="border-t border-ink/20 py-4"><summary class="cursor-pointer text-lg font-bold">{question}</summary><p class="mb-0 mt-2 text-muted">{answer}</p></details>
+      <details data-faq-index={index} class="border-t border-ink/20 py-4"><summary class="cursor-pointer text-lg font-bold">{question}</summary><p class="mb-0 mt-2 text-muted">{answer.split(label).map((part, i) => <Fragment>{i > 0 && <Fragment>€ <span data-live-price>{amount}</span></Fragment>}{part}</Fragment>)}</p></details>
     ))}
   </div>
 </section>

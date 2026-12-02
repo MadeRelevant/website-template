@@ -2,6 +2,7 @@
 // runs them on the fixtures in test/fixtures/ and proves each one fails. Every message starts with the page it is about.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { formatAmount, loadLivePrice, pricesUrl } from "../src/lib/live-price.ts";
 
 export const aiCrawlers = ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"];
 export const titleLength = [50, 60];
@@ -166,6 +167,30 @@ export function checkSite({ root, config }) {
     for (const { path } of pages) if (!llms.includes(`(${origin}${path})`)) failures.push(`${path}: not listed in llms.txt`);
   }
   return failures;
+}
+
+export const livePriceEnv = "LIVE_PRICE_URL";
+
+/**
+ * The live price gate: the label's app must answer the price site.config.ts holds, so a price changed on one side only fails the build, naming both.
+ * The endpoint is https://mijn.<domain>/api/public/prices; `env.LIVE_PRICE_URL` points the gate at a stub (tests). An endpoint that cannot be read
+ * (error, timeout, not 200, malformed body) fails the build. The one exception is `skipWhenHostNotLive`, for the template's example label whose app
+ * host does not exist: a host that does not resolve (ENOTFOUND) is then skipped with a logged reason, never silently.
+ */
+export async function checkLivePrice({ config, env = {}, fetchImpl, timeoutMs, skipWhenHostNotLive = false, log = console.log }) {
+  const url = env[livePriceEnv] || pricesUrl(config.domain);
+  try {
+    const live = await loadLivePrice(url, { fetchImpl, timeoutMs });
+    const configured = config.priceMonthlyExclVatCents;
+    if (live === configured) return [];
+    return [`live price: ${url} says €${formatAmount(live)} (${live} cents) but site.config.ts has €${formatAmount(configured)} (${configured} cents): change priceMonthlyExclVatCents or the label's price in the control plane so they agree`];
+  } catch (error) {
+    if (skipWhenHostNotLive && error?.cause?.code === "ENOTFOUND") {
+      log(`check-site: live price skipped, ${new URL(url).host} does not exist (the label's app is not live)`);
+      return [];
+    }
+    return [`live price: cannot read ${url}: ${error.message}${error.cause?.code ? ` (${error.cause.code})` : ""}`];
+  }
 }
 
 /** Everything: the site gates and the page gates of every page. */
