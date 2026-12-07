@@ -28,7 +28,7 @@ Control plane: MAD-2691 (codemation-control-plane #4238): `GET /api/public/price
 
 ## Order of work
 
-1. [ ] Helpers (`parseSale`, `saleTexts`, `pickLine`, `lookupOffer`, `pickTexts`, `fetchPrices`), the script wiring, tests, CLAUDE.md → verify: `npm test`, `GIT_SHA=local npm run build`, Lighthouse mobile with a sale running.
+1. [x] Helpers (`parseSale`, `saleTexts`, `pickLine`, `lookupOffer`, `pickTexts`, `fetchPrices`), the script wiring, tests, CLAUDE.md → verify: `npm test`, `GIT_SHA=local npm run build`, Lighthouse mobile with a sale running. Lighthouse was run against a local https stub (fietsfix.example mapped to 127.0.0.1, a sale in the price answer): 8 pages, median >= 96 in every category, max CLS 0.084.
 
 ## Risks
 
