@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { analyticsAllowed } from "../src/lib/analytics.ts";
-import { fetchOffer, offerCode, offerTexts, requestsFor, offerUrl, parseOffer, withTrialDays } from "../src/lib/offer.ts";
+import { fetchOffer, fetchPrices, lookupOffer, offerCode, offerTexts, pickLine, pickTexts, requestsFor, offerUrl, parseOffer, parseSale, saleTexts, withTrialDays } from "../src/lib/offer.ts";
 
 const answer = (body, status = 200) => async () => new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
 const plan = { product: "tier_starter", listMonthlyCents: 2999, offerMonthlyCents: 1499 };
@@ -87,6 +87,70 @@ test("the trial is not rewritten without a positive whole built-in trial length"
 
 test("a page without a price element asks for no price; the offer needs a code and something to fill", () => {
   assert.deepEqual(requestsFor({ prices: 0, offerHooks: 0, search: "?offer=X" }), { live: false, offerCode: null });
-  assert.deepEqual(requestsFor({ prices: 0, offerHooks: 2, search: "?offer=X" }), { live: false, offerCode: "X" });
+  assert.deepEqual(requestsFor({ prices: 0, offerHooks: 2, search: "?offer=X" }), { live: true, offerCode: "X" }, "the sale fills the hooks too");
   assert.deepEqual(requestsFor({ prices: 3, offerHooks: 0, search: "" }), { live: true, offerCode: null });
+});
+
+// MAD-2692: the running sale without a code. The sale comes in the price answer the site already reads; the site prints the app's ready line.
+const saleLine = { nl: "Black Friday · de eerste 3 maanden, daarna €29,99 · t/m 1 december", en: "Black Friday · first 3 months, then €29.99 · until 1 December" };
+const sale = (over = {}) => ({ title: { nl: "Black Friday", en: "Black Friday" }, endsAt: "2026-12-01T22:59:59.000Z", terms: { kind: "cycle-discount", percent: 50, cycles: 3 }, trialDays: null, plans: [plan], line: saleLine, ...over });
+const prices = (over = {}) => ({ currency: "EUR", plans: [{ product: "tier_starter", monthlyCents: 2999 }], sale: sale(), ...over });
+const saleOnly = { price: { offer: "14,99", list: "29,99" }, line: saleLine.nl };
+
+test("a sale and no code: the sale price, the struck list price and the app's line, from the one price answer", async () => {
+  assert.deepEqual(await fetchPrices("u", { fetchImpl: answer(prices()) }), { cents: 2999, sale: saleOnly });
+  assert.deepEqual(pickTexts(null, saleOnly), saleOnly);
+});
+
+test("the line is the app's, in the page's language, never the site's own wording", async () => {
+  assert.equal((await fetchPrices("u", { fetchImpl: answer(prices()) }, "en")).sale.line, saleLine.en);
+  assert.equal(pickLine({ nl: "nl" }, "en"), "nl", "no English line: Dutch");
+  assert.equal(pickLine(saleLine, "nl"), saleLine.nl);
+  const withLine = cycle({ line: { nl: "Jouw code, de app zegt het", en: "x" } });
+  assert.equal((await fetchOffer("u", { fetchImpl: answer(withLine) })).line, "Jouw code, de app zegt het");
+  assert.match((await fetchOffer("u", { fetchImpl: answer(cycle()) })).line, /^Jouw aanbieding WOEFSITE/, "an app without lines: the old wording, never blank");
+  const longer = saleTexts(parseSale(prices({ sale: sale({ terms: { kind: "longer-trial", days: 30 }, trialDays: 30, line: { nl: "30 dagen gratis" } }) })));
+  assert.deepEqual(longer, { line: "30 dagen gratis", trialDays: 30 });
+});
+
+test("a confirmed code wins over the sale", async () => {
+  const lookup = await lookupOffer("u", { fetchImpl: answer(cycle({ line: { nl: "Jouw code" } })) });
+  assert.equal(lookup.kind, "offer");
+  assert.equal(pickTexts(lookup, saleOnly).line, "Jouw code");
+});
+
+test("a dead code shows the sale", async () => {
+  const lookup = await lookupOffer("u", { fetchImpl: answer({ offer: null }) });
+  assert.deepEqual(lookup, { kind: "dead" });
+  assert.deepEqual(pickTexts(lookup, saleOnly), saleOnly);
+});
+
+test("a code lookup that fails shows the normal price, never the sale over a code that may be valid", async () => {
+  const failures = [async () => { throw new TypeError("fetch failed"); }, answer({ error: "x" }, 503), answer("<html>"), answer({ offer: { code: "X" } }), () => new Promise(() => {})];
+  for (const fetchImpl of failures) {
+    const lookup = await lookupOffer("u", { fetchImpl, timeoutMs: 20 });
+    assert.deepEqual(lookup, { kind: "failed" });
+    assert.equal(pickTexts(lookup, saleOnly), null);
+  }
+  assert.deepEqual(await lookupOffer("u", { fetchImpl: answer(cycle({ plans: [{ ...plan, product: "a" }, { ...plan, product: "b" }] })) }), { kind: "failed" }, "a code the site cannot show");
+});
+
+test("no sale: the site is unchanged, with or without the field (an older app)", async () => {
+  for (const body of [prices({ sale: null }), (({ sale: _, ...rest }) => rest)(prices())]) assert.deepEqual(await fetchPrices("u", { fetchImpl: answer(body) }), { cents: 2999, sale: null });
+  assert.equal(pickTexts(null, null), null);
+  assert.equal(pickTexts({ kind: "dead" }, null), null);
+});
+
+test("a malformed sale is no sale, and the list price still shows", async () => {
+  const bad = [5, "x", [], {}, sale({ line: undefined }), sale({ line: { nl: "" } }), sale({ line: { en: "only English" } }), sale({ line: "text" }),
+    sale({ terms: { kind: "free-gift" } }), sale({ terms: null }), sale({ trialDays: 0 }), sale({ plans: "x" }), sale({ plans: [{ ...plan, offerMonthlyCents: 3000 }] }),
+    sale({ plans: [{ ...plan, offerMonthlyCents: "1499" }] }), sale({ plans: [{ ...plan, product: "a" }, { ...plan, product: "b" }] }),
+    sale({ terms: { kind: "longer-trial", days: 30 }, trialDays: null })];
+  for (const bad1 of bad) assert.deepEqual(await fetchPrices("u", { fetchImpl: answer(prices({ sale: bad1 })) }), { cents: 2999, sale: null }, JSON.stringify(bad1));
+});
+
+test("a price answer that is itself broken shows no sale and no price (the built-in price stays), a failed request likewise", async () => {
+  for (const body of [prices({ currency: "USD" }), prices({ plans: [] }), "<html>", null]) assert.deepEqual(await fetchPrices("u", { fetchImpl: answer(body) }), { cents: null, sale: null });
+  assert.deepEqual(await fetchPrices("u", { fetchImpl: answer({}, 500) }), { cents: null, sale: null });
+  assert.deepEqual(await fetchPrices("u", { fetchImpl: () => new Promise(() => {}), timeoutMs: 20 }), { cents: null, sale: null });
 });
